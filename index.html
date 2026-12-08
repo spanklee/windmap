@@ -1491,6 +1491,38 @@
   @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .screen-body.tab-anim > * { animation: tabIn .26s ease-out both; }
   @media (prefers-reduced-motion: reduce) { .screen-body.tab-anim > * { animation: none; } }
+
+  .station-pop { position: absolute; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(2,8,18,.55); padding: 18px; }
+  .station-pop.show { display: flex; }
+  .sp-card { position: relative; width: 100%; max-width: 360px; background: rgba(8,24,46,.97); border: 1.5px solid rgba(0,229,255,.5); border-radius: 18px; padding: 16px 14px 12px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .sp-title { font-size: 16px; font-weight: 700; color: #fff; padding-right: 36px; }
+  .sp-sub { font-size: 12px; color: #9fb3c8; margin: 4px 0 8px; }
+  .sp-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; font-size: 16px; }
+  body.sun .sp-card { background: #e9f1f7; border-color: #7c9bb3; }
+  body.sun .sp-title { color: #0b2236; } body.sun .sp-sub { color: #3b546b; } body.sun .sp-x { color: #0b2236; border-color: #8aa4b8; background: #d4e2ec; }
+
+  body.sun #heroWind, body.sun .big-readout { filter: brightness(.5) saturate(1.5); }
+  body.sun .hero-card strong, body.sun #airTemp { color: #0b2236 !important; }
+  body.sun .gust-pill { color: #3b2a00; background: #f0e2bd; border-color: #a55a00; }
+  body.sun .gust-pill strong, body.sun .gust-pill.gusty { color: #7a4200 !important; }
+  body.sun .gear-detail { color: #14324a !important; }
+  body.sun .gear-title, body.sun .gear-window-card strong { color: #00513c; }
+  body.sun .h-speed { filter: brightness(.55) saturate(1.6); }
+  body.sun .h-gust-txt { color: #8a4d00 !important; }
+  body.sun .h-wave-txt { color: #1d5fb5 !important; }
+  body.sun .h-wave-bar { background: linear-gradient(180deg, #2f7fd8, #1d4f9e) !important; }
+  body.sun .h-gust-tick { background: #b36b00; }
+  body.sun .unit-sub { color: #1d4a66 !important; }
+  body.sun #heroSwellDir, body.sun #mapPinWave { color: #1d5fb5 !important; }
+  body.sun .gtag { color: #8a4d00; }
+  body.sun .legend-item { color: #1c3850; }
+  body.sun .sec-hint { color: #00576b; }
+  body.sun .mbs-stat-item * , body.sun .metric-label { color: #1c3850; }
+  body.sun .big-wave { filter: none; }
+  body.sun .wave-spark, body.sun .wave-spark span { color: #14324a !important; }
+  body.sun #waterTemp { color: #00513c !important; }
+  body.sun #liveHistWrap path[stroke="#00e5ff"], body.sun .sp-card path[stroke="#00e5ff"] { stroke: #00657d; }
+  body.sun #liveHistWrap text, body.sun .sp-card text { fill: #2f4b63; }
 </style>
 </head>
 <body>
@@ -2737,13 +2769,7 @@
     showToast(`Removed: ${removed.name}`);
   }
 
-  function renderLiveHist() {
-    const card = document.getElementById('liveHistCard');
-    if (!card) return;
-    const li = activeSpotData && activeSpotData.liveInfo;
-    const hist = li && li.hist && li.hist.length > 3 ? li.hist : null;
-    if (!hist) { card.style.display = 'none'; return; }
-    card.style.display = '';
+  function histSvg(hist) {
     const W = 320, H = 110, pl = 24, pr = 8, pt = 8, pb = 18;
     const t0 = hist[0][0], t1 = hist[hist.length - 1][0], span = Math.max(1, t1 - t0);
     const vals = hist.flatMap(p => [p[1], p[2]]).map(v => +formatWind(v));
@@ -2755,7 +2781,16 @@
     for (let g = 0; g <= 2; g++) { const v = mx * g / 2, y = pt + (1 - g / 2) * (H - pt - pb); grid += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/><text x="${pl - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="#9fb3c8">${Math.round(v)}</text>`; }
     let xl = '';
     for (let k = 0; k <= 3; k++) { const t = t0 + span * k / 3, d = new Date(t * 1000); xl += `<text x="${X(t)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === 3 ? 'end' : 'middle'}" font-size="9" fill="#9fb3c8">${pad2(new Date(t * 1000).getHours())}:${pad2(new Date(t * 1000).getMinutes())}</text>`; }
-    document.getElementById('liveHistWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${grid}${xl}<path d="${area}" fill="rgba(255,184,0,0.18)"/><path d="${line(2)}" fill="none" stroke="#ffb800" stroke-width="1.4" stroke-linejoin="round"/><path d="${line(1)}" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${grid}${xl}<path d="${area}" fill="rgba(255,184,0,0.18)"/><path d="${line(2)}" fill="none" stroke="#ffb800" stroke-width="1.4" stroke-linejoin="round"/><path d="${line(1)}" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  }
+  function renderLiveHist() {
+    const card = document.getElementById('liveHistCard');
+    if (!card) return;
+    const li = activeSpotData && activeSpotData.liveInfo;
+    const hist = li && li.hist && li.hist.length > 3 ? li.hist : null;
+    if (!hist) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    document.getElementById('liveHistWrap').innerHTML = histSvg(hist);
     const last = hist[hist.length - 1];
     document.getElementById('liveHistHint').textContent = `${li.name} • ${currentUnit} • peak ${formatWind(Math.max(...hist.map(p => p[2])))}`;
   }
@@ -2798,6 +2833,23 @@
     const to = (h.dir + 180) % 360;
     let d = Math.abs(to - sd); if (d > 180) d = 360 - d;
     return d <= 65;
+  }
+  function showStationChart(st) {
+    let ov = document.getElementById('stationPop');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'stationPop'; ov.className = 'station-pop';
+      ov.onclick = e => { if (e.target === ov) ov.classList.remove('show'); };
+      document.getElementById('screenBody').parentElement.appendChild(ov);
+    }
+    const lv = st.live, h = lv.hist;
+    const lastG = h && h.length ? h[h.length - 1][2] : lv.gust;
+    ov.innerHTML = `<div class="sp-card"><button class="sp-x" onclick="document.getElementById('stationPop').classList.remove('show')">✕</button>
+      <div class="sp-title">📡 ${st.name}</div>
+      <div class="sp-sub">Measured ${agoTxt(lv.updated.getTime())} • ${formatWind(lv.wind)} ${currentUnit} ${dirTxtOf(lv.dir)} • gusts ${formatWind(lastG)}</div>
+      <div class="chart-legend"><span class="legend-item"><span class="legend-dot" style="background:#00e5ff;"></span>Wind</span><span class="legend-item"><span class="legend-dot" style="background:#ffb800;"></span>Gusts (10-min max)</span></div>
+      ${h && h.length > 3 ? histSvg(h) : '<div class="sp-sub">No history available</div>'}
+      <div class="sp-sub">Last 12 h • ${currentUnit}</div></div>`;
+    ov.classList.add('show');
   }
   function renderAll() {
     renderHero();
@@ -3000,6 +3052,7 @@
       const m = L.marker([st.lat, st.lng], { icon, interactive: true, zIndexOffset: 450 });
       m.on('click', ev => {
         L.DomEvent.stopPropagation(ev);
+        if (lv && lv.hist) { showStationChart(st); return; }
         userPinMarker.setLatLng([st.lat, st.lng]);
         const stSpot = buildCustomSpotFromCoords(st.lat, st.lng, st.name);
         if (lv) stSpot.live = lv;
