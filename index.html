@@ -1476,6 +1476,9 @@
   .live-station-pin .lsp-txt { display: flex; flex-direction: column; line-height: 1.15; }
   .live-station-pin .lsp-name { font-size: 11px; font-weight: 600; color: #ffb3c0; }
   #mapLegend .ml-status { margin-top: 5px; font-size: 11px; color: #ffd166; max-width: 150px; white-space: normal; }
+
+  .telemetry-marker-pill.tm-w { background: rgba(6, 14, 28, 0.94); border: 1.5px solid #00e5ff; font-size: 11px; }
+  .telemetry-marker-pill.tm-v { background: rgba(8, 36, 84, 0.94); border: 1.5px solid #5aaeff; color: #b9dcff; font-size: 11px; }
 </style>
 </head>
 <body>
@@ -2907,10 +2910,10 @@
         if ((type === 'waves' || type === 'water') && adj.noSea) return;
         if (type === 'wind') {
           const cls = adj.wind >= 25 ? 'tm-wind-gale' : adj.wind >= 20 ? 'tm-wind-high' : adj.wind >= 15 ? 'tm-wind-mod' : 'tm-wind-calm';
-          badgeHtml = `<div class="telemetry-marker-pill ${cls}"><span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${formatWind(adj.wind)} ${currentUnit} ${adj.dirTxt}</div>`;
+          badgeHtml = `<div class="telemetry-marker-pill tm-w" style="border-color:${windCol(adj.wind)};color:${windCol(adj.wind)};">💨 <span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${formatWind(adj.wind)} ${currentUnit} ${adj.dirTxt}</div>`;
         } else if (type === 'waves') {
           const cls = adj.wave >= 1.8 ? 'tm-wave-high' : 'tm-wave-low';
-          badgeHtml = `<div class="telemetry-marker-pill ${cls}"><span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> 🌊 ${adj.noSea ? '–' : adj.wave.toFixed(1) + 'm (' + adj.period + 's)'}</div>`;
+          badgeHtml = `<div class="telemetry-marker-pill tm-v">🌊 <span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${adj.noSea ? '–' : adj.wave.toFixed(1) + 'm (' + adj.period + 's)'}</div>`;
         } else if (type === 'elevation') {
           badgeHtml = `<div class="telemetry-marker-pill tm-wind-calm">⛰️ ${s.elevation} m</div>`;
         } else if (type === 'temp') {
@@ -3276,12 +3279,13 @@
           fieldDisk.w[mk(ch[i])] = [r1a(sp), r1a(di)];
         });
         fieldSave();
+        if (k + 30 < need.length) await new Promise(r => setTimeout(r, 700));
       }
       WF.fails = 0; setFieldStatus('');
     } catch (e) {
       fieldErr(e); WF.fails = (WF.fails || 0) + 1;
       setFieldStatus('Wind data unavailable: ' + String(e.message).slice(0, 60) + (WF.fails < 4 ? ' • retrying' : ''));
-      if (WF.fails < 4) setTimeout(loadWindField, 15000 * WF.fails);
+      if (WF.fails < 4) setTimeout(loadWindField, /minutely/i.test(e.message) ? 65000 : 15000 * WF.fails);
     }
     if (tok !== WF.token) return;
     WF.pts = L.pts.filter(p => WC.has(mk(p))).map(p => { const c = WC.get(mk(p)); return { lat: p.lat, lon: p.lon, v: c.v, d: c.d, ph: phaseOf(p.key) }; });
@@ -3314,7 +3318,7 @@
     VF.pts = L.pts.filter(p => VC.has(p.key)).map(p => { const c = VC.get(p.key); return { lat: p.lat, lon: p.lon, h: c.h, d: c.d }; });
     VF.t0 = VC.t0;
   }
-  function scheduleField() { clearTimeout(WF.timer); WF.timer = setTimeout(() => { loadWindField(); loadWaveField(); }, 500); }
+  function scheduleField() { clearTimeout(WF.timer); WF.timer = setTimeout(async () => { await loadWindField(); await new Promise(r => setTimeout(r, 1500)); loadWaveField(); }, 700); }
 
   /* colours (same scale as the legend) */
   const WIND_STOPS = [[0,[124,199,255]],[7,[79,209,197]],[11,[155,225,93]],[16,[255,216,77]],[21,[255,154,60]],[27,[255,90,90]],[34,[199,125,255]]];
