@@ -482,7 +482,7 @@
     font-weight: 700;
     line-height: 0.95;
     letter-spacing: -1.5px;
-    background: linear-gradient(180deg, #ffffff 25%, #7bfce0 100%);
+    background: linear-gradient(180deg, #ffffff 25%, #8cc4ff 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -1479,6 +1479,18 @@
 
   .telemetry-marker-pill.tm-w { background: rgba(6, 14, 28, 0.94); border: 1.5px solid #00e5ff; font-size: 11px; }
   .telemetry-marker-pill.tm-v { background: rgba(8, 36, 84, 0.94); border: 1.5px solid #5aaeff; color: #b9dcff; font-size: 11px; }
+
+  .gtag { color: #ffb800; font-weight: 700; margin-left: 3px; }
+  .gust-pill.gusty { color: #ffd166; background: rgba(255,184,0,0.14); }
+  #heroGusty { color: #ffb800; font-weight: 700; }
+  .h-bar-wrap { position: relative; }
+  .h-gust-tick { position: absolute; width: 9px; height: 2px; background: #ffb800; border-radius: 1px; left: calc(50% - 10px); }
+
+  .h-wave-bar { background: linear-gradient(180deg, #5aaeff, #2a66c8) !important; }
+  .h-wave-txt { color: #6db4ff !important; }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .screen-body.tab-anim > * { animation: tabIn .26s ease-out both; }
+  @media (prefers-reduced-motion: reduce) { .screen-body.tab-anim > * { animation: none; } }
 </style>
 </head>
 <body>
@@ -1563,7 +1575,7 @@
                 </div>
               </div>
               <div class="gust-pill">
-                Gusts: <strong id="heroGust">25 kts</strong>
+                Gusts: <strong id="heroGust">25 kts</strong><span id="heroGusty"></span>
               </div>
             </div>
 
@@ -1578,7 +1590,7 @@
                 <div class="big-wave" id="heroWave">1.4</div>
                 <div class="wave-unit">m</div>
               </div>
-              <div class="unit-sub" id="heroSwellDir" style="color:#00f5b8;">Period 6.5s • E</div>
+              <div class="unit-sub" id="heroSwellDir" style="color:#6db4ff;">Period 6.5s • E</div>
               <div class="wave-spark">
                 <span>Water: <strong id="waterTemp">14°C</strong></span>
                 <span id="seaStateTxt" style="color:#8aa4c4;">Force 3</span>
@@ -1623,13 +1635,25 @@
           <div class="hourly-track" id="hourlyTrack"></div>
         </div>
 
+        <div class="glass-card" id="liveHistCard" style="padding:14px;display:none;">
+          <div class="sec-head">
+            <div class="sec-title">📡 Measured • last 12 h</div>
+            <div class="sec-hint" id="liveHistHint"></div>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#00e5ff;"></span>Wind</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ffb800;"></span>Gusts (10-min max)</span>
+          </div>
+          <div class="chart-wrap" id="liveHistWrap"></div>
+        </div>
+
         <div class="glass-card" style="padding:14px;">
           <div class="sec-head">
             <div class="sec-title">🌊 Wave &amp; Gust Profile (24h)</div>
             <div class="sec-hint" id="peakWaveHint">Peak: 1.7 m at 20:00</div>
           </div>
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:#00f5b8;"></span>Waves (m)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#4aa3ff;"></span>Waves (m)</span>
             <span class="legend-item"><span class="legend-dot" style="background:#ffb800;"></span>Wind Gusts</span>
           </div>
           <div class="chart-wrap" id="swellChartWrap"></div>
@@ -1679,6 +1703,14 @@
                     <span>💨 Wind</span>
                   </span>
                   <input type="checkbox" class="layer-checkbox" id="chk-wind" checked onchange="toggleMapLayer('wind', this.checked)">
+                </label>
+
+                <label class="layer-option">
+                  <span class="layer-option-left">
+                    <span class="layer-color-dot" style="background:#ffb800;box-shadow:0 0 6px #ffb800;"></span>
+                    <span>⚡ Gusts</span>
+                  </span>
+                  <input type="checkbox" class="layer-checkbox" id="chk-gust" onchange="toggleMapLayer('gust', this.checked)">
                 </label>
 
                 <label class="layer-option">
@@ -1756,7 +1788,7 @@
               </div>
               <div class="mbs-stat-item">
                 <span>WAVES</span>
-                <strong id="mapPinWave" style="color:#00f5b8;">1.4 m (6.5s)</strong>
+                <strong id="mapPinWave" style="color:#6db4ff;">1.4 m (6.5s)</strong>
               </div>
               <div class="mbs-stat-item">
                 <span>AIR</span>
@@ -1970,14 +2002,22 @@
       const r = await fetch('stations.json?_=' + Math.floor(Date.now() / 300000), { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
+      try { localStorage.setItem('wm_stations_v1', JSON.stringify(j)); } catch (e) {}
+      applyStations(j);
+    } catch (e) { /* offline: keep last saved stations, they are shown as stale by age */
+      try { const c = localStorage.getItem('wm_stations_v1'); if (c) applyStations(JSON.parse(c)); } catch (e2) {}
+    }
+  }
+  function applyStations(j) {
+    {
       const list = (j.stations || []).filter(s => s.lat != null && s.lon != null).map(s => {
         const ageMin = s.t ? (Date.now() / 1000 - s.t) / 60 : 9999;
         const ok = s.wind10_kn != null && s.dir != null && ageMin <= LIVE_MAX_AGE_MIN;
         return { id: 'st-' + s.id, name: s.name, lat: s.lat, lng: s.lon,
-          live: ok ? { wind: s.wind10_kn, gust: s.gust10_kn != null ? s.gust10_kn : s.wind10_kn, dir: s.dir, updated: new Date(s.t * 1000), ageMin } : null };
+          live: ok ? { wind: s.wind10_kn, gust: s.gust10_kn != null ? s.gust10_kn : s.wind10_kn, dir: s.dir, updated: new Date(s.t * 1000), ageMin, hist: s.hist || null } : null };
       });
       if (list.length) LIVE_WIND_STATIONS = list;
-    } catch (e) { /* keep the static positions, no live data */ }
+    }
   }
   function liveFor(spot) {
     if (spot.live) return spot.live;
@@ -2030,6 +2070,7 @@
 
   const mapLayerVisibility = {
     wind: true,
+    gust: false,
     waves: false,
     temp: false,
     water: false,
@@ -2083,6 +2124,16 @@
   }
   const rawKey = s => `${currentModel}|${s.lat.toFixed(2)}|${s.lng.toFixed(2)}`;
   let dataNote = '';
+  function friendlyErr(err) {
+    const m = String((err && err.message) || err || '');
+    if (!navigator.onLine || /failed to fetch|networkerror|load failed|network request/i.test(m)) return 'No internet connection';
+    if (/limit|429|too many/i.test(m)) return 'Too many requests – wait a minute';
+    return 'Service not available right now';
+  }
+  function agoTxt(ts) {
+    const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+  }
 
   /* Load forecast + marine data for several spots with two requests. */
   async function loadRaw(spots) {
@@ -2129,7 +2180,8 @@
       let stale = 0;
       need.forEach(s => { const c = cacheGet(rawKey(s), true); if (c) { s.raw = c.raw; s.rawTs = c.ts; stale++; } });
       if (stale < need.length) throw err;
-      dataNote = 'Showing saved data (' + err.message + ')';
+      const oldest = Math.min(...need.map(s => s.rawTs || Date.now()));
+      dataNote = friendlyErr(err) + ' • showing data from ' + agoTxt(oldest);
     }
   }
 
@@ -2160,7 +2212,7 @@
     spot.liveInfo = null;
     if (lv && spot.hours[1]) {
       Object.assign(spot.hours[1], { wind: Math.round(lv.wind), gust: Math.round(lv.gust || lv.wind), dir: lv.dir, dirTxt: dirTxtOf(lv.dir) });
-      spot.liveInfo = { name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
+      spot.liveInfo = { hist: lv.hist || null, name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
     }
 
     const a = at(r.air, nowTs, r), s = r.hasSea ? at(r.sea, nowTs, r) : null, pr = at(r.press, nowTs, r), vi = at(r.vis, nowTs, r);
@@ -2213,7 +2265,7 @@
       if (activeSpotData === spot) renderAll();
       setBanner(dataNote);
     } catch (err) {
-      setBanner('Forecast unavailable: ' + err.message, true);
+      setBanner(friendlyErr(err) + ' – no saved data yet', true);
     }
   }
   function setBanner(msg, isErr) {
@@ -2223,6 +2275,9 @@
     el.className = 'net-banner' + (msg ? ' show' : '') + (isErr ? ' err' : '');
     document.getElementById('screenBody').classList.toggle('is-loading', msg === 'Loading forecast…');
   }
+  window.addEventListener('offline', () => setBanner('No internet connection – showing saved data', true));
+  window.addEventListener('online', () => { setBanner('Back online – updating…'); setTimeout(() => loadEverything(), 500); });
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
   async function loadEverything() {
     const list = [...new Set([...SPOTS, activeSpotData, pendingMapSpot].filter(Boolean))];
     dataNote = '';
@@ -2235,7 +2290,7 @@
       if (leafletMap) { renderTelemetryMarkers(); renderLiveStationsLayer(); refreshMapPinStats(); }
       setBanner(dataNote);
     } catch (err) {
-      setBanner('Forecast unavailable: ' + err.message, true);
+      setBanner(friendlyErr(err) + ' – no saved data yet', true);
     }
   }
 
@@ -2290,6 +2345,7 @@
         Object.assign(mapLayerVisibility, saved.mapLayerVisibility);
         const ids = {
           wind: 'chk-wind',
+          gust: 'chk-gust',
           waves: 'chk-waves',
           elevation: 'chk-elevation',
           temp: 'chk-temp',
@@ -2383,6 +2439,7 @@
 
   function computeVibe(wind, wave, gust = 0) {
     if (wind >= 30 || gust >= 38) return { text: `⛔ DANGEROUS WIND • ${formatWind(wind)} ${unitLabel()}`, color: '#ff4d6d', bg: 'rgba(255,77,109,0.16)' };
+    if (gust >= 25) return { text: `⚠️ STRONG GUSTS • G${formatWind(gust)}`, color: '#ffb800', bg: 'rgba(255,184,0,0.16)' };
     if (currentSport === 'yachting') {
       if (wind >= 10 && wind <= 22 && wave <= 1.8) return { text: `🧭 PRIME SAILING • 92%`, color: '#00f5b8', bg: 'rgba(0,245,184,0.16)' };
       return { text: `⚠️ ROUGH SEA • CAUTION`, color: '#ffb800', bg: 'rgba(255,184,0,0.16)' };
@@ -2472,6 +2529,9 @@
     document.getElementById('heroWind').textContent = formatWind(h.wind);
     document.getElementById('heroWindUnit').textContent = `${unitLabel()} • ${h.dirTxt}`;
     document.getElementById('heroGust').textContent = `${formatWind(h.gust)} ${currentUnit}`;
+    const gusty = h.gust >= 1.5 * h.wind && h.gust - h.wind >= 6;
+    document.getElementById('heroGusty').textContent = gusty ? ' • Gusty' : '';
+    document.getElementById('heroGust').parentElement.classList.toggle('gusty', gusty);
     document.getElementById('compassArrow').style.transform = `rotate(${h.dir + 180}deg)`;
 
     document.getElementById('heroWave').textContent = waveTxt(h);
@@ -2486,6 +2546,8 @@
     document.getElementById('seaStateTxt').textContent = seaForce;
 
     const vibe = computeVibe(h.wind, h.wave, h.gust);
+    const off = offshoreFor(spot, h);
+    if (off && vibe.color !== '#ff4d6d') { vibe.text = `⚠️ OFFSHORE WIND • ${formatWind(h.wind)} ${unitLabel()}`; vibe.color = '#ffb800'; vibe.bg = 'rgba(255,184,0,0.16)'; }
     if (sunMode) {
       const SV = { '#00f5b8': ['#00704f', 'rgba(0,112,79,0.12)'], '#00e5ff': ['#00657d', 'rgba(0,101,125,0.12)'], '#ffb800': ['#8a4d00', 'rgba(165,90,0,0.14)'], '#ff4d6d': ['#b3122f', 'rgba(192,23,63,0.12)'] };
       if (SV[vibe.color]) { vibe.bg = SV[vibe.color][1]; vibe.color = SV[vibe.color][0]; }
@@ -2520,10 +2582,11 @@
         <span class="h-time">${h.time}</span>
         <div class="h-bar-wrap">
           <div class="h-wind-bar" style="height:${windH}px;"></div>
+          <div class="h-gust-tick" style="bottom:${Math.min(36, Math.max(8, (h.gust / 28) * 34)) - 1}px;"></div>
           <div class="h-wave-bar" style="height:${waveH}px;"></div>
         </div>
         <span class="h-arrow" style="transform:rotate(${h.dir + 180}deg);display:inline-block;">↑</span>
-        <span class="h-speed">${formatWind(h.wind)}</span>
+        <span class="h-speed" style="color:${windCol(h.wind)};">${formatWind(h.wind)}</span>
         <span class="h-gust-txt">G${formatWind(h.gust)}</span>
         <span class="h-wave-txt">${h.noSea ? '–' : h.wave.toFixed(1) + 'm'}</span>
       `;
@@ -2573,13 +2636,13 @@
       <svg viewBox="0 0 ${W} ${H + 18}">
         <defs>
           <linearGradient id="swellGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#00f5b8" stop-opacity="0.42"/>
-            <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.0"/>
+            <stop offset="0%" stop-color="#4aa3ff" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#4aa3ff" stop-opacity="0.0"/>
           </linearGradient>
         </defs>
         <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
         <path d="${areaD}" fill="url(#swellGrad)"/>
-        <path d="${pathD}" fill="none" stroke="#00f5b8" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="${pathD}" fill="none" stroke="#4aa3ff" stroke-width="2.5" stroke-linecap="round"/>
         <path d="${gustD}" fill="none" stroke="#ffb800" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
         <line x1="${activePt.x}" y1="6" x2="${activePt.x}" y2="${H}" stroke="rgba(0,229,255,0.5)" stroke-width="1.2" stroke-dasharray="3 3"/>
         ${points.map((p, i) => `
@@ -2587,8 +2650,8 @@
             fill="${i === selectedHourIdx ? '#ffb800' : '#081b33'}"
             stroke="#ffb800" stroke-width="1.5"/>
           <circle cx="${p.x}" cy="${p.y}" r="${i === selectedHourIdx ? 5.5 : 3}"
-            fill="${i === selectedHourIdx ? '#00e5ff' : '#081b33'}"
-            stroke="#00f5b8" stroke-width="2"
+            fill="${i === selectedHourIdx ? '#8cc4ff' : '#081b33'}"
+            stroke="#4aa3ff" stroke-width="2"
             style="cursor:pointer"
             onclick="selectHourFromChart(${i})"/>
           <text x="${p.x}" y="${H + 13}" text-anchor="middle" fill="${i === selectedHourIdx ? '#ffffff' : '#6c89ad'}" font-size="10.5" font-family="Inter">${p.h.time.slice(0,2)}h</text>
@@ -2674,10 +2737,73 @@
     showToast(`Removed: ${removed.name}`);
   }
 
+  function renderLiveHist() {
+    const card = document.getElementById('liveHistCard');
+    if (!card) return;
+    const li = activeSpotData && activeSpotData.liveInfo;
+    const hist = li && li.hist && li.hist.length > 3 ? li.hist : null;
+    if (!hist) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    const W = 320, H = 110, pl = 24, pr = 8, pt = 8, pb = 18;
+    const t0 = hist[0][0], t1 = hist[hist.length - 1][0], span = Math.max(1, t1 - t0);
+    const vals = hist.flatMap(p => [p[1], p[2]]).map(v => +formatWind(v));
+    const mx = Math.max(10, Math.ceil(Math.max(...vals) / 10) * 10);
+    const X = t => pl + ((t - t0) / span) * (W - pl - pr), Y = v => pt + (1 - (+formatWind(v)) / mx) * (H - pt - pb);
+    const line = i => hist.map((p, k) => (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[i]).toFixed(1)).join(' ');
+    const area = line(2) + ' L' + X(t1).toFixed(1) + ' ' + Y(hist[hist.length - 1][1]).toFixed(1) + hist.slice().reverse().map(p => ' L' + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+    let grid = '';
+    for (let g = 0; g <= 2; g++) { const v = mx * g / 2, y = pt + (1 - g / 2) * (H - pt - pb); grid += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/><text x="${pl - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="#9fb3c8">${Math.round(v)}</text>`; }
+    let xl = '';
+    for (let k = 0; k <= 3; k++) { const t = t0 + span * k / 3, d = new Date(t * 1000); xl += `<text x="${X(t)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === 3 ? 'end' : 'middle'}" font-size="9" fill="#9fb3c8">${pad2(new Date(t * 1000).getHours())}:${pad2(new Date(t * 1000).getMinutes())}</text>`; }
+    document.getElementById('liveHistWrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${grid}${xl}<path d="${area}" fill="rgba(255,184,0,0.18)"/><path d="${line(2)}" fill="none" stroke="#ffb800" stroke-width="1.4" stroke-linejoin="round"/><path d="${line(1)}" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    const last = hist[hist.length - 1];
+    document.getElementById('liveHistHint').textContent = `${li.name} • ${currentUnit} • peak ${formatWind(Math.max(...hist.map(p => p[2])))}`;
+  }
+  /* Offshore wind: probe the terrain 3 km around the spot (Open-Meteo elevation, 0 m = sea) to find where the sea is */
+  const SHORE_KEY = 'wm_shore_v1';
+  const shoreCache = (() => { try { return JSON.parse(localStorage.getItem(SHORE_KEY) || '{}'); } catch (e) { return {}; } })();
+  const shorePending = {};
+  function shoreKey(spot) { return spot.lat.toFixed(2) + ',' + spot.lng.toFixed(2); }
+  async function loadShore(spot) {
+    const k = shoreKey(spot);
+    if (shoreCache[k] !== undefined || shorePending[k]) return;
+    shorePending[k] = true;
+    try {
+      const R = 3, la = [], lo = [], bears = [];
+      for (let b = 0; b < 360; b += 45) {
+        la.push((spot.lat + (R / 111.2) * Math.cos(b * Math.PI / 180)).toFixed(4));
+        lo.push((spot.lng + (R / (111.2 * Math.cos(spot.lat * Math.PI / 180))) * Math.sin(b * Math.PI / 180)).toFixed(4));
+        bears.push(b);
+      }
+      const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la.join(',')}&longitude=${lo.join(',')}`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const el = (await r.json()).elevation;
+      const sea = bears.filter((b, i) => el[i] <= 0.5), land = bears.filter((b, i) => el[i] > 0.5);
+      let seaDir = null;
+      if (sea.length && land.length) {
+        const x = sea.reduce((a, b) => a + Math.sin(b * Math.PI / 180), 0), y = sea.reduce((a, b) => a + Math.cos(b * Math.PI / 180), 0);
+        seaDir = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+      }
+      shoreCache[k] = seaDir == null ? -1 : Math.round(seaDir);
+      try { localStorage.setItem(SHORE_KEY, JSON.stringify(shoreCache)); } catch (e) {}
+      if (activeSpotData === spot) renderHero();
+    } catch (e) { /* try again next time */ }
+    delete shorePending[k];
+  }
+  function offshoreFor(spot, h) {
+    if (!spot || spot.lat == null) return false;
+    const sd = shoreCache[shoreKey(spot)];
+    if (sd === undefined) { loadShore(spot); return false; }
+    if (sd < 0 || h.wind < 8) return false;
+    const to = (h.dir + 180) % 360;
+    let d = Math.abs(to - sd); if (d > 180) d = 360 - d;
+    return d <= 65;
+  }
   function renderAll() {
     renderHero();
     renderHourly();
     renderSwellChart();
+    renderLiveHist();
     renderDays();
     renderSpotsTab();
   }
@@ -2708,6 +2834,7 @@
 
   function toggleMapLayer(layerKey, isChecked) {
     mapLayerVisibility[layerKey] = isChecked;
+    if (isChecked && (layerKey === 'wind' || layerKey === 'gust')) { const o = layerKey === 'wind' ? 'gust' : 'wind'; mapLayerVisibility[o] = false; const oc = document.getElementById('chk-' + o); if (oc) oc.checked = false; }
     persistAppState();
     renderTelemetryMarkers();
     renderSavedSpotsLayer();
@@ -2867,7 +2994,7 @@
       if (placed.some(q => Math.abs(q.x - sp.x) < 74 && Math.abs(q.y - sp.y) < 40)) return;
       placed.push(sp);
       const html = lv
-        ? `<div class="live-station-pin"><span class="live-dot"></span><span class="lsp-txt"><span class="lsp-name">${st.name.replace(' Station', '')}</span><span><span class="vec-arrow" style="transform:rotate(${lv.dir + 180}deg);">↑</span> ${formatWind(lv.wind)} ${currentUnit} ${dirTxtOf(lv.dir)}</span></span></div>`
+        ? `<div class="live-station-pin"><span class="live-dot"></span><span class="lsp-txt"><span class="lsp-name">${st.name.replace(' Station', '')}</span><span><span class="vec-arrow" style="transform:rotate(${lv.dir + 180}deg);">↑</span> ${formatWind(lv.wind)} ${currentUnit} ${dirTxtOf(lv.dir)} <span class="gtag">g${formatWind(lv.gust)}</span></span></span></div>`
         : `<div class="live-station-pin" style="opacity:.8;border-color:#8aa4c4;box-shadow:none;"><span class="live-dot" style="background:#8aa4c4;box-shadow:none;animation:none;"></span> ${st.name.replace(' Station', '')} • no feed</div>`;
       const icon = L.divIcon({ className: '', html, iconSize: [0, 0], iconAnchor: [0, 0] });
       const m = L.marker([st.lat, st.lng], { icon, interactive: true, zIndexOffset: 450 });
@@ -2892,7 +3019,7 @@
     else telemetryMarkersGroup = L.layerGroup().addTo(leafletMap);
 
     const activeTypes = [];
-    if (mapLayerVisibility.wind) activeTypes.push('wind');
+    if (mapLayerVisibility.wind || mapLayerVisibility.gust) activeTypes.push('wind');
     if (mapLayerVisibility.waves) activeTypes.push('waves');
     if (mapLayerVisibility.elevation) activeTypes.push('elevation');
     if (mapLayerVisibility.temp) activeTypes.push('temp');
@@ -2910,7 +3037,7 @@
         if ((type === 'waves' || type === 'water') && adj.noSea) return;
         if (type === 'wind') {
           const cls = adj.wind >= 25 ? 'tm-wind-gale' : adj.wind >= 20 ? 'tm-wind-high' : adj.wind >= 15 ? 'tm-wind-mod' : 'tm-wind-calm';
-          badgeHtml = `<div class="telemetry-marker-pill tm-w" style="border-color:${windCol(adj.wind)};color:${windCol(adj.wind)};">💨 <span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${formatWind(adj.wind)} ${currentUnit} ${adj.dirTxt}</div>`;
+          badgeHtml = `<div class="telemetry-marker-pill tm-w" style="border-color:${windCol(adj.wind)};color:${windCol(adj.wind)};">💨 <span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${formatWind(adj.wind)} ${currentUnit} ${adj.dirTxt} <span class='gtag'>g${formatWind(adj.gust)}</span></div>`;
         } else if (type === 'waves') {
           const cls = adj.wave >= 1.8 ? 'tm-wave-high' : 'tm-wave-low';
           badgeHtml = `<div class="telemetry-marker-pill tm-v">🌊 <span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${adj.noSea ? '–' : adj.wave.toFixed(1) + 'm (' + adj.period + 's)'}</div>`;
@@ -3073,6 +3200,7 @@
   }
 
   function switchTab(tabName) {
+    if (tabName !== activeTabName) { buzz(8); const sb = document.getElementById('screenBody'); if (sb) { sb.classList.remove('tab-anim'); void sb.offsetWidth; sb.classList.add('tab-anim'); } }
     activeTabName = tabName;
     if (tabName !== 'map') stopTimelinePlay();
     const body = document.getElementById('screenBody');
@@ -3210,7 +3338,7 @@
   /* ===== Real wind / wave field on the map (data on a lattice, cached) ===== */
   const mapOverlay = document.getElementById('mapWindOverlay');
   const mCtx = mapOverlay.getContext('2d');
-  const FIELD_KEY = 'swell_gust_field_v1';
+  const FIELD_KEY = 'swell_gust_field_v2';
   const NICE = [0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.25, 1.5, 2, 3, 5];
   const WF = { pts: [], t0: 0, cell: 80, token: 0, timer: null, lastErr: 0 };
   const VF = { pts: [], t0: 0, token: 0 };
@@ -3220,7 +3348,7 @@
     const c = JSON.parse(localStorage.getItem(FIELD_KEY) || 'null');
     if (c && Date.now() - c.ts < 3 * 3600e3) {
       fieldDisk = c;
-      for (const k in c.w) WC.set(k, { v: c.w[k][0], d: c.w[k][1] });
+      for (const k in c.w) WC.set(k, { v: c.w[k][0], d: c.w[k][1], g: c.w[k][2] });
       for (const k in c.v) VC.set(k, { h: c.v[k][0], d: c.v[k][1] });
       WC.t0 = c.t0w; VC.t0 = c.t0v;
     }
@@ -3262,21 +3390,21 @@
   }
 
   async function loadWindField() {
-    if (!leafletMap || !mapLayerVisibility.wind) return;
+    if (!leafletMap || !(mapLayerVisibility.wind || mapLayerVisibility.gust)) return;
     const tok = ++WF.token, L = lattice(84), mk = p => currentModel + '|' + p.key, need = L.pts.filter(p => !WC.has(mk(p)));
     if (need.length) setFieldStatus('Wind data loading…');
     try {
       for (let k = 0; k < need.length; k += 30) {
         const ch = need.slice(k, k + 30);
-        const j = asArr(await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ch.map(p => p.lat).join(',')}&longitude=${ch.map(p => p.lon).join(',')}${fieldModelQ()}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&past_days=${PAST_DAYS}&forecast_days=${FC_DAYS}&timezone=UTC`));
+        const j = asArr(await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ch.map(p => p.lat).join(',')}&longitude=${ch.map(p => p.lon).join(',')}${fieldModelQ()}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&past_days=${PAST_DAYS}&forecast_days=${FC_DAYS}&timezone=UTC`));
         j.forEach((o, i) => {
           const t0 = new Date(o.hourly.time[0] + 'Z').getTime();
           if (WC.t0 !== t0) { WC.clear(); fieldDisk.w = {}; WC.t0 = t0; }
           const api = MODEL_CONFIGS[currentModel].api;
-          const sp = pickVar(o.hourly, 'wind_speed_10m', api), di = pickVar(o.hourly, 'wind_direction_10m', api);
+          const sp = pickVar(o.hourly, 'wind_speed_10m', api), di = pickVar(o.hourly, 'wind_direction_10m', api), gu = pickVar(o.hourly, 'wind_gusts_10m', api) || sp;
           if (!sp) return;
-          WC.set(mk(ch[i]), { v: sp, d: di });
-          fieldDisk.w[mk(ch[i])] = [r1a(sp), r1a(di)];
+          WC.set(mk(ch[i]), { v: sp, d: di, g: gu });
+          fieldDisk.w[mk(ch[i])] = [r1a(sp), r1a(di), r1a(gu)];
         });
         fieldSave();
         if (k + 30 < need.length) await new Promise(r => setTimeout(r, 700));
@@ -3288,7 +3416,7 @@
       if (WF.fails < 4) setTimeout(loadWindField, /minutely/i.test(e.message) ? 65000 : 15000 * WF.fails);
     }
     if (tok !== WF.token) return;
-    WF.pts = L.pts.filter(p => WC.has(mk(p))).map(p => { const c = WC.get(mk(p)); return { lat: p.lat, lon: p.lon, v: c.v, d: c.d, ph: phaseOf(p.key) }; });
+    WF.pts = L.pts.filter(p => WC.has(mk(p))).map(p => { const c = WC.get(mk(p)); return { lat: p.lat, lon: p.lon, v: c.v, d: c.d, g: c.g, ph: phaseOf(p.key) }; });
     WF.t0 = WC.t0; WF.cell = L.step;
   }
 
@@ -3338,7 +3466,7 @@
   function buildMapLegend() {
     const row = (t, st, labs) => `<div class="ml-row"><div class="ml-t">${t}</div><div class="ml-bar" style="background:linear-gradient(90deg,${st.map(s => rgb(s[1])).join(',')})"></div><div class="ml-lab">${labs.map(l => `<span>${l}</span>`).join('')}</div></div>`;
     let h = '';
-    if (mapLayerVisibility.wind) h += row('Forecast wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => { const x = i === 6 ? 34 : v, t = currentUnit === 'ms' ? Math.round(x * 0.5144) : formatWind(x); return i === 6 ? t + '+' : t; }));
+    if (mapLayerVisibility.wind || mapLayerVisibility.gust) h += row((mapLayerVisibility.gust ? 'Forecast gusts ' : 'Forecast wind ') + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => { const x = i === 6 ? 34 : v, t = currentUnit === 'ms' ? Math.round(x * 0.5144) : formatWind(x); return i === 6 ? t + '+' : t; }));
     if (mapLayerVisibility.waves) h += row('Waves m', WAVE_STOPS, [0, 0.5, 1, 1.5, 2.5, 3.5, '5+']);
     mapLegend.innerHTML = h; mapLegend.style.display = h ? 'block' : 'none'; updateMapStatus();
   }
@@ -3369,16 +3497,16 @@
       mCtx.clearRect(0, 0, w, h);
       const ts = fieldTs();
 
-      if (mapLayerVisibility.wind && WF.pts.length) {
-        const idx = Math.round((ts - WF.t0) / HOUR_MS), P = [];
+      if ((mapLayerVisibility.wind || mapLayerVisibility.gust) && WF.pts.length) {
+        const idx = Math.round((ts - WF.t0) / HOUR_MS), P = [], useG = !!mapLayerVisibility.gust;
         for (const p of WF.pts) {
-          const v = p.v && p.v[idx], d = p.d && p.d[idx]; if (v == null || d == null) continue;
+          const v = (useG ? p.g : p.v) && (useG ? p.g : p.v)[idx], d = p.d && p.d[idx]; if (v == null || d == null) continue;
           const pt = leafletMap.latLngToContainerPoint([p.lat, p.lon]), to = (d + 180) * Math.PI / 180;
           P.push({ x: pt.x, y: pt.y, fx: Math.sin(to), fy: -Math.cos(to), v, ph: p.ph });
         }
         if (P.length) {
           const cellPx = Math.abs(leafletMap.latLngToContainerPoint([0, WF.cell]).x - leafletMap.latLngToContainerPoint([0, 0]).x) || 80;
-          const key = idx + '|' + currentModel + '|' + P.length + '|' + Math.round(P[0].x) + ',' + Math.round(P[0].y) + '|' + leafletMap.getZoom() + '|' + (mapMoving ? 1 : 0);
+          const key = idx + '|' + (useG ? 'g' : 'w') + '|' + currentModel + '|' + P.length + '|' + Math.round(P[0].x) + ',' + Math.round(P[0].y) + '|' + leafletMap.getZoom() + '|' + (mapMoving ? 1 : 0);
           // colour layer
           const B = mapMoving ? 22 : 10, cw = Math.ceil(w / B), ch = Math.ceil(h / B);
           if (key !== heatKey || HEAT.width !== cw || HEAT.height !== ch) {
