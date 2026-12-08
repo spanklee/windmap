@@ -1468,6 +1468,14 @@
     .sport-chip { min-height: 44px; }
     .map-quick-btn, .unit-pill { min-height: 44px; }
   }
+
+  /* crisper map: no blur / glow behind values */
+  .map-bottom-sheet { background: rgba(5, 17, 34, 0.9) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .telemetry-marker-pill, .leaflet-control-zoom a, .map-quick-btn { backdrop-filter: none !important; }
+  .live-station-pin { box-shadow: 0 2px 6px rgba(0,0,0,0.6) !important; border-color: #ff6b86 !important; }
+  .live-station-pin .lsp-txt { display: flex; flex-direction: column; line-height: 1.15; }
+  .live-station-pin .lsp-name { font-size: 11px; font-weight: 600; color: #ffb3c0; }
+  #mapLegend .ml-status { margin-top: 5px; font-size: 11px; color: #ffd166; max-width: 150px; white-space: normal; }
 </style>
 </head>
 <body>
@@ -2848,10 +2856,15 @@
 
     if (!mapLayerVisibility.liveStations) return;
 
-    LIVE_WIND_STATIONS.forEach(st => {
+    const placed = [];
+    const ordered = LIVE_WIND_STATIONS.slice().sort((x, y) => (y.live ? 1 : 0) - (x.live ? 1 : 0));
+    ordered.forEach(st => {
       const lv = st.live;
+      const sp = leafletMap.latLngToContainerPoint([st.lat, st.lng]);
+      if (placed.some(q => Math.abs(q.x - sp.x) < 74 && Math.abs(q.y - sp.y) < 40)) return;
+      placed.push(sp);
       const html = lv
-        ? `<div class="live-station-pin"><span class="live-dot"></span><span class="vec-arrow" style="transform:rotate(${lv.dir + 180}deg);">↑</span> ${formatWind(lv.wind)} ${currentUnit} ${dirTxtOf(lv.dir)}</div>`
+        ? `<div class="live-station-pin"><span class="live-dot"></span><span class="lsp-txt"><span class="lsp-name">${st.name.replace(' Station', '')}</span><span><span class="vec-arrow" style="transform:rotate(${lv.dir + 180}deg);">↑</span> ${formatWind(lv.wind)} ${currentUnit} ${dirTxtOf(lv.dir)}</span></span></div>`
         : `<div class="live-station-pin" style="opacity:.8;border-color:#8aa4c4;box-shadow:none;"><span class="live-dot" style="background:#8aa4c4;box-shadow:none;animation:none;"></span> ${st.name.replace(' Station', '')} • no feed</div>`;
       const icon = L.divIcon({ className: '', html, iconSize: [0, 0], iconAnchor: [0, 0] });
       const m = L.marker([st.lat, st.lng], { icon, interactive: true, zIndexOffset: 450 });
@@ -2977,6 +2990,7 @@
     renderLiveStationsLayer();
 
     leafletMap.on('moveend', scheduleField);
+    leafletMap.on('zoomend moveend', () => { try { renderLiveStationsLayer(); } catch (_) {} });
     leafletMap.on('movestart zoomstart', () => { mapMoving = true; });
     leafletMap.on('moveend zoomend', () => { mapMoving = false; });
     scheduleField();
@@ -3230,6 +3244,15 @@
     }
     return { pts: [], step: 1 };
   }
+  let fieldStatus = '';
+  function setFieldStatus(s) { fieldStatus = s || ''; updateMapStatus(); }
+  function updateMapStatus() {
+    if (typeof mapLegend === 'undefined') return;
+    let el = mapLegend.querySelector('.ml-status');
+    if (!fieldStatus) { if (el) el.remove(); if (!mapLegend.innerHTML) mapLegend.style.display = 'none'; return; }
+    if (!el) { el = document.createElement('div'); el.className = 'ml-status'; mapLegend.appendChild(el); }
+    el.textContent = fieldStatus; mapLegend.style.display = 'block';
+  }
   function fieldErr(e) {
     if (Date.now() - WF.lastErr > 20000) { WF.lastErr = Date.now(); showToast('Map data: ' + e.message); }
   }
@@ -3237,9 +3260,10 @@
   async function loadWindField() {
     if (!leafletMap || !mapLayerVisibility.wind) return;
     const tok = ++WF.token, L = lattice(60), mk = p => currentModel + '|' + p.key, need = L.pts.filter(p => !WC.has(mk(p)));
+    if (need.length) setFieldStatus('Wind data loading…');
     try {
-      for (let k = 0; k < need.length; k += 100) {
-        const ch = need.slice(k, k + 100);
+      for (let k = 0; k < need.length; k += 30) {
+        const ch = need.slice(k, k + 30);
         const j = asArr(await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ch.map(p => p.lat).join(',')}&longitude=${ch.map(p => p.lon).join(',')}${fieldModelQ()}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&past_days=${PAST_DAYS}&forecast_days=${FC_DAYS}&timezone=UTC`));
         j.forEach((o, i) => {
           const t0 = new Date(o.hourly.time[0] + 'Z').getTime();
@@ -3252,7 +3276,12 @@
         });
         fieldSave();
       }
-    } catch (e) { fieldErr(e); }
+      WF.fails = 0; setFieldStatus('');
+    } catch (e) {
+      fieldErr(e); WF.fails = (WF.fails || 0) + 1;
+      setFieldStatus('Wind data unavailable: ' + String(e.message).slice(0, 60) + (WF.fails < 4 ? ' • retrying' : ''));
+      if (WF.fails < 4) setTimeout(loadWindField, 15000 * WF.fails);
+    }
     if (tok !== WF.token) return;
     WF.pts = L.pts.filter(p => WC.has(mk(p))).map(p => { const c = WC.get(mk(p)); return { lat: p.lat, lon: p.lon, v: c.v, d: c.d, ph: phaseOf(p.key) }; });
     WF.t0 = WC.t0; WF.cell = L.step;
@@ -3306,7 +3335,7 @@
     let h = '';
     if (mapLayerVisibility.wind) h += row('Wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => i === 6 ? (formatWind(34) + '+') : formatWind(v)));
     if (mapLayerVisibility.waves) h += row('Waves m', WAVE_STOPS, [0, 0.5, 1, 1.5, 2.5, 3.5, '5+']);
-    mapLegend.innerHTML = h; mapLegend.style.display = h ? 'block' : 'none';
+    mapLegend.innerHTML = h; mapLegend.style.display = h ? 'block' : 'none'; updateMapStatus();
   }
 
   /* flow helper: smooth direction between neighbouring points (gives curved trails and eddies) */
