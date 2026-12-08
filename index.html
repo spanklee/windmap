@@ -3259,7 +3259,7 @@
 
   async function loadWindField() {
     if (!leafletMap || !mapLayerVisibility.wind) return;
-    const tok = ++WF.token, L = lattice(60), mk = p => currentModel + '|' + p.key, need = L.pts.filter(p => !WC.has(mk(p)));
+    const tok = ++WF.token, L = lattice(84), mk = p => currentModel + '|' + p.key, need = L.pts.filter(p => !WC.has(mk(p)));
     if (need.length) setFieldStatus('Wind data loading…');
     try {
       for (let k = 0; k < need.length; k += 30) {
@@ -3333,7 +3333,7 @@
   function buildMapLegend() {
     const row = (t, st, labs) => `<div class="ml-row"><div class="ml-t">${t}</div><div class="ml-bar" style="background:linear-gradient(90deg,${st.map(s => rgb(s[1])).join(',')})"></div><div class="ml-lab">${labs.map(l => `<span>${l}</span>`).join('')}</div></div>`;
     let h = '';
-    if (mapLayerVisibility.wind) h += row('Wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => i === 6 ? (formatWind(34) + '+') : formatWind(v)));
+    if (mapLayerVisibility.wind) h += row('Forecast wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => i === 6 ? (formatWind(34) + '+') : formatWind(v)));
     if (mapLayerVisibility.waves) h += row('Waves m', WAVE_STOPS, [0, 0.5, 1, 1.5, 2.5, 3.5, '5+']);
     mapLegend.innerHTML = h; mapLegend.style.display = h ? 'block' : 'none'; updateMapStatus();
   }
@@ -3421,6 +3421,16 @@
             mCtx.strokeStyle = 'rgba(5,25,35,.6)'; mCtx.lineWidth = 2; mCtx.stroke(); mCtx.fillStyle = col; mCtx.fill();
           });
           mCtx.globalAlpha = 1;
+          // speed numbers next to the arrows, only when zoomed in enough to stay readable
+          if (leafletMap.getZoom() >= 9 && cellPx >= 44) {
+            mCtx.font = '700 12px Inter, system-ui, sans-serif'; mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle'; mCtx.lineJoin = 'round';
+            for (const q of P) {
+              if (q.x < -10 || q.y < -10 || q.x > w + 10 || q.y > h + 10) continue;
+              const t = String(formatWind(q.v));
+              mCtx.lineWidth = 3.2; mCtx.strokeStyle = 'rgba(5,25,35,.9)'; mCtx.strokeText(t, q.x, q.y + 14);
+              mCtx.fillStyle = '#fff'; mCtx.fillText(t, q.x, q.y + 14);
+            }
+          }
         }
       }
 
