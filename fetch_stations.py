@@ -44,6 +44,12 @@ def parse(html):
     if rots:
         # arrow image points to the right (east) and is rotated clockwise by r  =>  wind blows TOWARD 90+r, comes FROM 270+r
         out["dir"] = round((float(rots[-1]) + 270) % 360)
+    # 12 h history for the chart: [t, mean_kn, gust_kn] every 10 min
+    if s10:
+        def gmax(t, v):
+            c = [x for tt, x in smax if t - 600 < tt <= t + 60]
+            return max(c + [v])
+        out["hist"] = [[t, round(v * MS_TO_KN, 1), round(gmax(t, v) * MS_TO_KN, 1)] for t, v in s10]
     if temp: out["temp_c"] = round(temp[-1][1], 1)
     if pres: out["pressure_hpa"] = round(pres[-1][1], 1)
     return out
