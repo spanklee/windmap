@@ -2901,10 +2901,10 @@
       if (!s.raw) return;
       const adj = getAdjustedTelemetry(s, s.hours[selectedHourIdx]);
       activeTypes.forEach((type, idx) => {
-        const latOff = -0.07 - idx * 0.055;
-        const lngOff = (idx % 2 === 0 ? 0.06 : -0.06);
+        const latOff = 0, lngOff = 0;
 
         let badgeHtml = '';
+        if ((type === 'waves' || type === 'water') && adj.noSea) return;
         if (type === 'wind') {
           const cls = adj.wind >= 25 ? 'tm-wind-gale' : adj.wind >= 20 ? 'tm-wind-high' : adj.wind >= 15 ? 'tm-wind-mod' : 'tm-wind-calm';
           badgeHtml = `<div class="telemetry-marker-pill ${cls}"><span class="vec-arrow" style="transform:rotate(${adj.dir + 180}deg);">↑</span> ${formatWind(adj.wind)} ${currentUnit} ${adj.dirTxt}</div>`;
@@ -2919,6 +2919,7 @@
           badgeHtml = `<div class="telemetry-marker-pill tm-water">💧 ${adj.waterTemp}°C</div>`;
         }
 
+        badgeHtml = `<div style='transform:translateY(${20 + idx * 26}px)'>${badgeHtml}</div>`;
         const icon = L.divIcon({ className: '', html: badgeHtml, iconSize: [0, 0], iconAnchor: [0, 0] });
         const marker = L.marker([s.lat + latOff, s.lng + lngOff], { icon, interactive: true });
         marker.on('click', ev => {
@@ -3333,7 +3334,7 @@
   function buildMapLegend() {
     const row = (t, st, labs) => `<div class="ml-row"><div class="ml-t">${t}</div><div class="ml-bar" style="background:linear-gradient(90deg,${st.map(s => rgb(s[1])).join(',')})"></div><div class="ml-lab">${labs.map(l => `<span>${l}</span>`).join('')}</div></div>`;
     let h = '';
-    if (mapLayerVisibility.wind) h += row('Forecast wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => i === 6 ? (formatWind(34) + '+') : formatWind(v)));
+    if (mapLayerVisibility.wind) h += row('Forecast wind ' + (currentUnit === 'kts' ? 'kts' : currentUnit === 'ms' ? 'm/s' : currentUnit === 'kmh' ? 'km/h' : 'Bft'), WIND_STOPS, [0, 7, 11, 16, 21, 27, '34+'].map((v, i) => { const x = i === 6 ? 34 : v, t = currentUnit === 'ms' ? Math.round(x * 0.5144) : formatWind(x); return i === 6 ? t + '+' : t; }));
     if (mapLayerVisibility.waves) h += row('Waves m', WAVE_STOPS, [0, 0.5, 1, 1.5, 2.5, 3.5, '5+']);
     mapLegend.innerHTML = h; mapLegend.style.display = h ? 'block' : 'none'; updateMapStatus();
   }
