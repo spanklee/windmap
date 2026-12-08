@@ -1356,6 +1356,7 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* ===== additions for real data ===== */
+  .time-tag { white-space: nowrap; }
   .net-banner { display: none; position: relative; z-index: 16; margin: 0 14px 4px; padding: 6px 12px; border-radius: 14px; font-size: 11px; font-weight: 600; color: var(--accent-amber); background: rgba(255,184,0,0.1); border: 1px solid rgba(255,184,0,0.35); }
   .net-banner.show { display: block; }
   .net-banner.err { color: #ff8da1; background: rgba(255,77,109,0.1); border-color: rgba(255,77,109,0.4); }
@@ -1939,14 +1940,44 @@
 
   /* Real measuring stations. Positions only: no live feed is connected yet.
      To connect one, fill st.live = { wind, gust, dir, updated: Date } (knots / degrees) in fetchLiveStations(). */
-  const LIVE_WIND_STATIONS = [
+  let LIVE_WIND_STATIONS = [
     { id: "st-kaliakra", name: "Cape Kaliakra Station",  lat: 43.3615, lng: 28.4658, live: null },
     { id: "st-varna",    name: "Varna Sea Port Station", lat: 43.1925, lng: 27.9235, live: null },
     { id: "st-emine",    name: "Cape Emine Station",     lat: 42.7012, lng: 27.9015, live: null },
     { id: "st-burgas",   name: "Burgas Harbor Station",  lat: 42.4820, lng: 27.4825, live: null },
     { id: "st-ahtopol",  name: "Ahtopol Station",        lat: 42.0985, lng: 27.9420, live: null }
   ];
-  async function fetchLiveStations() { /* hook for a real station source (e.g. vtmis.bg) */ }
+  /* Live stations: stations.json is refreshed every ~10 min by a GitHub Action (NIMH data via vtmis.bg), served next to index.html */
+  const LIVE_MAX_AGE_MIN = 75, LIVE_RADIUS_KM = 8;
+  function distKm(a, b, c, d2) {
+    const R = 6371, rad = Math.PI / 180, dLa = (c - a) * rad, dLo = (d2 - b) * rad;
+    const x = Math.sin(dLa / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  async function fetchLiveStations() {
+    try {
+      const r = await fetch('stations.json?_=' + Math.floor(Date.now() / 300000), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const list = (j.stations || []).filter(s => s.lat != null && s.lon != null).map(s => {
+        const ageMin = s.t ? (Date.now() / 1000 - s.t) / 60 : 9999;
+        const ok = s.wind10_kn != null && s.dir != null && ageMin <= LIVE_MAX_AGE_MIN;
+        return { id: 'st-' + s.id, name: s.name, lat: s.lat, lng: s.lon,
+          live: ok ? { wind: s.wind10_kn, gust: s.gust10_kn != null ? s.gust10_kn : s.wind10_kn, dir: s.dir, updated: new Date(s.t * 1000), ageMin } : null };
+      });
+      if (list.length) LIVE_WIND_STATIONS = list;
+    } catch (e) { /* keep the static positions, no live data */ }
+  }
+  function liveFor(spot) {
+    if (spot.live) return spot.live;
+    let best = null, bd = LIVE_RADIUS_KM;
+    LIVE_WIND_STATIONS.forEach(st => {
+      if (!st.live) return;
+      const dk = distKm(spot.lat, spot.lng, st.lat, st.lng);
+      if (dk <= bd) { bd = dk; best = Object.assign({ station: st.name, km: dk }, st.live); }
+    });
+    return best;
+  }
 
   const DEFAULT_SPOTS = [
     { id: "spot-varna",    name: "Varna • Kabakum",    notes: "Prime E / ENE coastal spot with steady thermal chop",  isCustom: false, lat: 43.2500, lng: 28.0300 },
@@ -2114,6 +2145,12 @@
     const nowTs = nowHourTs();
     const start = nowTs - 3 * HOUR_MS;
     spot.hours = Array.from({ length: 8 }, (_, i) => hourAt(spot, start + i * 3 * HOUR_MS));
+    const lv = liveFor(spot);
+    spot.liveInfo = null;
+    if (lv && spot.hours[1]) {
+      Object.assign(spot.hours[1], { wind: Math.round(lv.wind), gust: Math.round(lv.gust || lv.wind), dir: lv.dir, dirTxt: dirTxtOf(lv.dir) });
+      spot.liveInfo = { name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
+    }
 
     const a = at(r.air, nowTs, r), s = r.hasSea ? at(r.sea, nowTs, r) : null, pr = at(r.press, nowTs, r), vi = at(r.vis, nowTs, r);
     spot.airTemp = a == null ? null : Math.round(a);
@@ -2151,7 +2188,8 @@
     const air = at(r.air, ts, r), water = r.hasSea ? at(r.sea, ts, r) : null;
     const out = { wind: h.wind, gust: h.gust, wave: h.wave, noSea: h.noSea, period: h.period, dir: h.dir, dirTxt: h.dirTxt,
       airTemp: air == null ? '–' : Math.round(air), waterTemp: water == null ? '–' : +water.toFixed(1) };
-    if (spot.live && off === 0) Object.assign(out, { wind: Math.round(spot.live.wind), gust: Math.round(spot.live.gust || spot.live.wind), dir: spot.live.dir, dirTxt: dirTxtOf(spot.live.dir) });
+    const lvx = off === 0 ? liveFor(spot) : null;
+    if (lvx) Object.assign(out, { wind: Math.round(lvx.wind), gust: Math.round(lvx.gust || lvx.wind), dir: lvx.dir, dirTxt: dirTxtOf(lvx.dir) });
     return out;
   }
   const waveTxt = h => h.noSea ? '–' : h.wave.toFixed(1);
@@ -2177,12 +2215,13 @@
   async function loadEverything() {
     const list = [...new Set([...SPOTS, activeSpotData, pendingMapSpot].filter(Boolean))];
     dataNote = '';
+    await fetchLiveStations();
     setBanner('Loading forecast…');
     try {
       await loadRaw(list);
       list.forEach(buildViews);
       renderAll();
-      if (leafletMap) { renderTelemetryMarkers(); refreshMapPinStats(); }
+      if (leafletMap) { renderTelemetryMarkers(); renderLiveStationsLayer(); refreshMapPinStats(); }
       setBanner(dataNote);
     } catch (err) {
       setBanner('Forecast unavailable: ' + err.message, true);
@@ -2416,8 +2455,8 @@
     const h = spot.hours[selectedHourIdx];
 
     document.getElementById('spotName').textContent = spot.name;
-    document.getElementById('spotSub').textContent = spot.coords;
-    document.getElementById('selectedTimeLabel').textContent = `${dayWord(h.ts)} • ${h.time}`;
+    document.getElementById('spotSub').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? 'Measured at ' + spot.liveInfo.name : spot.coords;
+    document.getElementById('selectedTimeLabel').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? `● LIVE ${spot.liveInfo.ageMin}m` : `${dayWord(h.ts)} • ${h.time}`;
 
     document.getElementById('heroWind').textContent = formatWind(h.wind);
     document.getElementById('heroWindUnit').textContent = `${unitLabel()} • ${h.dirTxt}`;
@@ -3456,7 +3495,7 @@
   requestAnimationFrame(animateOcean);
   requestAnimationFrame(animateMapWind);
   loadEverything();
-  setInterval(() => { if (!document.hidden) loadEverything(); }, 20 * 60e3);
+  setInterval(() => { if (!document.hidden) loadEverything(); }, 10 * 60e3);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     SPOTS.concat(pendingMapSpot ? [pendingMapSpot] : []).forEach(buildViews);
