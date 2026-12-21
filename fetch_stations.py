@@ -63,14 +63,31 @@ def fetch(sid):
 if __name__ == "__main__":
     if len(sys.argv) > 1:                       # test mode: parse a saved page
         print(json.dumps(parse(open(sys.argv[1], encoding="utf-8", errors="replace").read()), indent=1)); sys.exit()
+    try:
+        old = {x["id"]: x for x in json.load(open("stations.json")).get("stations", [])}
+    except Exception:
+        old = {}
     result = {"updated": int(time.time()), "source": "NIMH via vtmis.bg", "stations": []}
+    fresh = 0
     for sid, (name, lat, lon) in STATIONS.items():
+        obs = None
         try:
             obs = parse(fetch(sid))
-        except Exception as e:
-            obs = {"error": str(e)[:80]}
+            w = obs.get("wind10_kn")
+            if w is None or not (0 <= w < 120) or not obs.get("t"):
+                obs = None                      # empty or changed page: do not trust it
+        except Exception:
+            obs = None
+        if obs:
+            fresh += 1
+        elif sid in old and "wind10_kn" in old[sid]:
+            obs = {k: v for k, v in old[sid].items() if k not in ("id", "name", "lat", "lon")}   # keep last good data (its own timestamp shows how old it is)
+        else:
+            obs = {"error": "no data"}
         result["stations"].append({"id": sid, "name": name, "lat": lat, "lon": lon, **obs})
         time.sleep(1.5)
+    if fresh == 0:
+        print("no station returned valid data - keeping the previous stations.json"); sys.exit(0)
     with open("stations.json", "w") as f:
         json.dump(result, f, separators=(",", ":"))
-    print("ok", sum(1 for s in result["stations"] if "wind10_kn" in s), "stations with data")
+    print("ok", fresh, "stations with fresh data")

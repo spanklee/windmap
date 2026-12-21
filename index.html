@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#061529" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>SWELL &amp; GUST — Wind &amp; Wave Forecast + Interactive Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +36,8 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
   }
+  button, .nav-btn, .tab-btn, .map-quick-btn, .unit-pill, .sport-chip, .hour-slot, .leaflet-container { user-select: none; -webkit-user-select: none; }
 
   body {
     background: radial-gradient(circle at 20% 15%, #0c2748 0%, #030914 65%, #01040a 100%);
@@ -1256,37 +1262,7 @@
   }
   .bottom-dock {
     pointer-events: auto;
-    background: rgba(6, 18, 35, 0.94);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(120, 210, 255, 0.24);
-    border-radius: 26px;
-    padding: 5px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
-  }
-  .nav-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding: 6px 4px;
-    border-radius: 20px;
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    min-width: 0;
-    white-space: nowrap;
-    transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
-  }
-  .bottom-dock {
     background: rgba(6, 18, 35, 0.92);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -1523,6 +1499,42 @@
   body.sun #waterTemp { color: #00513c !important; }
   body.sun #liveHistWrap path[stroke="#00e5ff"], body.sun .sp-card path[stroke="#00e5ff"] { stroke: #00657d; }
   body.sun #liveHistWrap text, body.sun .sp-card text { fill: #2f4b63; }
+
+  .compass-dial { position: relative; }
+  .shore-arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pill-row { display: flex; flex-wrap: nowrap; gap: 5px; }
+  .pill-row .gust-pill { padding-left: 7px; padding-right: 7px; white-space: nowrap; font-size: 11px; }
+  #heroGusty { font-size: 10.5px; }
+  .score-pill strong { font-family: var(--font-display); }
+  .model-cmp { font-size: 12px; color: #9fb3c8; margin-top: 6px; line-height: 1.4; }
+  .model-cmp strong { color: #fff; }
+  body.sun .model-cmp { color: #2f4b63; } body.sun .model-cmp strong { color: #0b2236; }
+  body.sun .score-pill { color: #14324a; }
+
+  .share-btn { margin-left: 6px; min-height: 0 !important; height: 22px; padding: 0 8px; line-height: 1; border-radius: 12px; border: 1px solid rgba(0,229,255,.5); background: rgba(0,229,255,.1); color: #00e5ff; font: 600 12px var(--font-body); cursor: pointer; }
+  body.sun .share-btn { color: #00576b; border-color: #00657d; background: #c5dbe6; }
+
+  .layer-group { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #7fa3c4; padding: 8px 6px 2px; font-weight: 700; }
+  .goto-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 4px 6px; }
+  .goto-row button { min-height: 38px; border-radius: 12px; border: 1px solid rgba(0,229,255,.35); background: rgba(0,229,255,.08); color: #d8f6ff; font: 600 12px var(--font-body); }
+  .unit-menu { position: absolute; top: 100%; right: 0; z-index: 3500; display: none; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; background: rgba(8,24,46,.98); border: 1px solid rgba(0,229,255,.45); box-shadow: 0 10px 28px rgba(0,0,0,.5); min-width: 120px; }
+  .unit-menu.show { display: flex; }
+  .unit-menu button { min-height: 40px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #e9f4ff; font: 600 13px var(--font-body); text-align: left; padding: 0 12px; }
+  .unit-menu button.on { background: rgba(0,229,255,.18); border-color: rgba(0,229,255,.5); color: #00e5ff; }
+  .unit-pill { position: relative; }
+  body.sun .unit-menu { background: #e9f1f7; border-color: #7c9bb3; } body.sun .unit-menu button { color: #0b2236; } body.sun .unit-menu button.on { background: #c5dbe6; color: #00576b; }
+  body.sun .goto-row button { color: #0b2236; background: #d4e2ec; border-color: #7c9bb3; } body.sun .layer-group { color: #2f4b63; }
+  .bottom-dock { position: relative; }
+  .dock-pill { position: absolute; left: 0; top: 0; border-radius: 20px; pointer-events: none; background: linear-gradient(135deg, rgba(0,229,255,.24), rgba(0,245,184,.16)); box-shadow: inset 0 0 0 1px rgba(0,229,255,.38); transition: transform .32s cubic-bezier(.3,.8,.3,1), width .32s; }
+  .nav-btn.active { background: transparent !important; box-shadow: none !important; position: relative; z-index: 1; }
+  .nav-btn { position: relative; z-index: 1; }
+  .nav-btn:active { transform: scale(.94); }
+  body.sun .nav-btn.active, body.sun .nav-btn.active span { color: #00404f !important; }
+  body.sun .dock-pill { background: #b9d3e0; box-shadow: inset 0 0 0 1.5px #00657d; }
+  .screen-body.tab-anim > *:nth-child(2) { animation-delay: .04s; } .screen-body.tab-anim > *:nth-child(3) { animation-delay: .08s; } .screen-body.tab-anim > *:nth-child(4) { animation-delay: .12s; } .screen-body.tab-anim > *:nth-child(n+5) { animation-delay: .16s; }
+  body:not(.sun) .compass-dial { transform: perspective(240px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .25s ease-out; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.16), rgba(0,229,255,.05) 45%, rgba(0,0,0,.38) 100%); box-shadow: inset 0 3px 8px rgba(255,255,255,.12), inset 0 -6px 12px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.45); }
+  body:not(.sun) .compass-arrow { filter: drop-shadow(0 4px 5px rgba(0,0,0,.55)); }
+  @media (prefers-reduced-motion: reduce) { .dock-pill { transition: none !important; } .compass-dial { transition: none !important; transform: none !important; } }
 </style>
 </head>
 <body>
@@ -1564,7 +1576,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
           <span>Map</span>
         </button>
-        <button class="unit-pill" id="unitBtn" onclick="cycleUnit()">KTS</button>
+        <button class="unit-pill" id="unitBtn" onclick="openUnitMenu(event)">KTS</button>
         <button class="unit-pill sun-pill" id="sunBtn" onclick="toggleSun()" aria-label="Sunlight mode" title="Sunlight / high-contrast mode">☀</button>
       </div>
     </header>
@@ -1600,14 +1612,18 @@
                   <div class="unit-sub" id="heroWindUnit">knots • ENE</div>
                 </div>
                 <div class="compass-dial">
+                  <svg class="shore-arc" id="shoreArc" viewBox="0 0 100 100"></svg>
                   <span class="compass-n">N</span>
                   <svg class="compass-arrow" id="compassArrow" viewBox="0 0 24 24" fill="none">
                     <path d="M12 2L17 19L12 15.5L7 19L12 2Z" fill="#00e5ff" stroke="#ffffff" stroke-width="1"/>
                   </svg>
                 </div>
               </div>
+              <div class="pill-row">
               <div class="gust-pill">
                 Gusts: <strong id="heroGust">25 kts</strong><span id="heroGusty"></span>
+              </div>
+              <div class="gust-pill score-pill" id="scorePill">★ <strong id="spotScore">–</strong></div>
               </div>
             </div>
 
@@ -1662,7 +1678,7 @@
         <div class="glass-card" style="padding:14px;">
           <div class="sec-head">
             <div class="sec-title">⏱️ Hourly Dynamics</div>
-            <div class="sec-hint">Tap an hour</div>
+            <div class="sec-hint">Tap an hour <button class="share-btn" onclick="shareCard()" aria-label="Share conditions">⤴ Share</button></div>
           </div>
           <div class="hourly-track" id="hourlyTrack"></div>
         </div>
@@ -1677,6 +1693,7 @@
             <span class="legend-item"><span class="legend-dot" style="background:#ffb800;"></span>Gusts (10-min max)</span>
           </div>
           <div class="chart-wrap" id="liveHistWrap"></div>
+          <div class="model-cmp" id="modelCmp"></div>
         </div>
 
         <div class="glass-card" style="padding:14px;">
@@ -1729,6 +1746,7 @@
               </button>
 
               <div class="layer-dropdown-menu" id="layerDropdownMenu" onclick="event.stopPropagation()">
+                <div class="layer-group">Field</div>
                 <label class="layer-option">
                   <span class="layer-option-left">
                     <span class="layer-color-dot" style="background:#00e5ff;box-shadow:0 0 6px #00e5ff;"></span>
@@ -1761,6 +1779,7 @@
                   <input type="checkbox" class="layer-checkbox" id="chk-elevation" onchange="toggleMapLayer('elevation', this.checked)">
                 </label>
 
+                <div class="layer-group">Temperatures</div>
                 <label class="layer-option">
                   <span class="layer-option-left">
                     <span class="layer-color-dot" style="background:#ff758f;box-shadow:0 0 6px #ff758f;"></span>
@@ -1777,7 +1796,7 @@
                   <input type="checkbox" class="layer-checkbox" id="chk-water" onchange="toggleMapLayer('water', this.checked)">
                 </label>
 
-                <div class="layer-divider"></div>
+                <div class="layer-group">Points</div>
 
                 <label class="layer-option">
                   <span class="layer-option-left">
@@ -1794,6 +1813,14 @@
                   </span>
                   <input type="checkbox" class="layer-checkbox" id="chk-liveStations" checked onchange="toggleMapLayer('liveStations', this.checked)">
                 </label>
+
+                <div class="layer-group">Go to</div>
+                <div class="goto-row">
+                  <button onclick="mapGoto(43.6,28.35,9)">North</button>
+                  <button onclick="mapGoto(43.05,27.9,9)">Central</button>
+                  <button onclick="mapGoto(42.3,27.7,9)">South</button>
+                  <button onclick="mapGoto()">📍 My spot</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1954,7 +1981,7 @@
     </main>
 
     <div class="bottom-dock-wrap">
-      <nav class="bottom-dock">
+      <nav class="bottom-dock"><span class="dock-pill" id="dockPill"></span>
         <button class="nav-btn active" data-tab="forecast" onclick="switchTab('forecast')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
           <span>Forecast</span>
@@ -2107,7 +2134,8 @@
     temp: false,
     water: false,
     savedSpots: true,
-    liveStations: true
+    liveStations: true,
+    elevation: false
   };
 
   let alertSettings = {
@@ -2243,8 +2271,9 @@
     const lv = liveFor(spot);
     spot.liveInfo = null;
     if (lv && spot.hours[1]) {
+      const _model = { wind: spot.hours[1].wind, gust: spot.hours[1].gust, dir: spot.hours[1].dir };
       Object.assign(spot.hours[1], { wind: Math.round(lv.wind), gust: Math.round(lv.gust || lv.wind), dir: lv.dir, dirTxt: dirTxtOf(lv.dir) });
-      spot.liveInfo = { hist: lv.hist || null, name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
+      spot.liveInfo = { model: _model, hist: lv.hist || null, name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
     }
 
     const a = at(r.air, nowTs, r), s = r.hasSea ? at(r.sea, nowTs, r) : null, pr = at(r.press, nowTs, r), vi = at(r.vis, nowTs, r);
@@ -2455,9 +2484,28 @@
     return 'Bft';
   }
 
-  function cycleUnit() {
+  function openUnitMenu(ev) {
+    ev.stopPropagation();
+    let m = document.getElementById('unitMenu');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'unitMenu'; m.className = 'unit-menu';
+      m.innerHTML = [['kts', 'Knots'], ['ms', 'm/s'], ['kmh', 'km/h'], ['bft', 'Beaufort']].map(u => `<button data-u="${u[0]}" onclick="setUnit('${u[0]}')">${u[1]}</button>`).join('');
+      document.getElementById('unitBtn').parentElement.appendChild(m);
+      document.addEventListener('click', () => m.classList.remove('show'));
+    }
+    m.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.u === currentUnit));
+    m.classList.toggle('show');
+  }
+  function setUnit(u) { currentUnit = u; const m = document.getElementById('unitMenu'); if (m) m.classList.remove('show'); cycleUnit(true); }
+  function mapGoto(lat, lng, z) {
+    if (!leafletMap) return;
+    if (lat == null) { const sp = activeSpotData; if (!sp || sp.lat == null) return; lat = sp.lat; lng = sp.lng; z = 10; }
+    leafletMap.setView([lat, lng], z, { animate: true });
+    const w = document.getElementById('layerDropdownWrap'); if (w) { const mnu = document.getElementById('layerDropdownMenu'); if (mnu) mnu.classList.remove('open'); }
+  }
+  function cycleUnit(keep) {
     const order = ['kts', 'ms', 'kmh', 'bft'];
-    currentUnit = order[(order.indexOf(currentUnit) + 1) % order.length];
+    if (keep !== true) currentUnit = order[(order.indexOf(currentUnit) + 1) % order.length];
     document.getElementById('unitBtn').textContent = currentUnit.toUpperCase();
     persistAppState();
     renderAll();
@@ -2579,6 +2627,8 @@
 
     const vibe = computeVibe(h.wind, h.wave, h.gust);
     const off = offshoreFor(spot, h);
+    updateShoreArc(spot, h);
+    updateScore(spot, h, off);
     if (off && vibe.color !== '#ff4d6d') { vibe.text = `⚠️ OFFSHORE WIND • ${formatWind(h.wind)} ${unitLabel()}`; vibe.color = '#ffb800'; vibe.bg = 'rgba(255,184,0,0.16)'; }
     if (sunMode) {
       const SV = { '#00f5b8': ['#00704f', 'rgba(0,112,79,0.12)'], '#00e5ff': ['#00657d', 'rgba(0,101,125,0.12)'], '#ffb800': ['#8a4d00', 'rgba(165,90,0,0.14)'], '#ff4d6d': ['#b3122f', 'rgba(192,23,63,0.12)'] };
@@ -2851,11 +2901,113 @@
       <div class="sp-sub">Last 12 h • ${currentUnit}</div></div>`;
     ov.classList.add('show');
   }
+  function shoreRel(spot, h) {            // 'off' | 'on' | 'side' | null
+    if (!spot || spot.lat == null) return null;
+    const sd = shoreCache[shoreKey(spot)];
+    if (sd === undefined || sd < 0) return null;
+    let d = Math.abs(((h.dir + 180) % 360) - sd); if (d > 180) d = 360 - d;     // angle between wind-to and sea direction
+    return d <= 65 ? 'off' : d >= 115 ? 'on' : 'side';
+  }
+  function updateShoreArc(spot, h) {
+    const el = document.getElementById('shoreArc'); if (!el) return;
+    const sd = spot && spot.lat != null ? shoreCache[shoreKey(spot)] : undefined;
+    if (sd === undefined || sd < 0) { el.innerHTML = ''; return; }
+    const rel = shoreRel(spot, h), col = rel === 'off' ? '#ff4d6d' : rel === 'on' ? '#ffb800' : '#00e676';
+    const pt = a => { const r = a * Math.PI / 180; return [50 + 46 * Math.sin(r), 50 - 46 * Math.cos(r)]; };
+    const [x1, y1] = pt(sd - 60), [x2, y2] = pt(sd + 60);
+    el.innerHTML = `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A46 46 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+    el.setAttribute('aria-label', 'Sea side: ' + (rel === 'off' ? 'offshore wind' : rel === 'on' ? 'onshore wind' : 'side-shore wind'));
+  }
+  /* Spot Score 0-100 for the chosen sport: wind, gusts, waves, shore direction */
+  function spotScore(sport, h, rel) {
+    const tri = (v, lo, a, b, hi) => v <= lo || v >= hi ? 0 : v < a ? (v - lo) / (a - lo) : v <= b ? 1 : (hi - v) / (hi - b);
+    const w = h.wind, g = h.gust || w, wv = h.wave || 0;
+    let q = 0;
+    if (sport === 'kite') q = tri(w, 8, 15, 26, 40);
+    else if (sport === 'windsurf') q = tri(w, 8, 14, 28, 42);
+    else if (sport === 'surf') q = 0.6 * tri(wv, 0.2, 0.9, 2.5, 5) + 0.4 * tri(w, -1, 0, 10, 24);
+    else q = tri(w, 3, 8, 20, 35);
+    if (sport !== 'surf') q *= 1 - Math.min(0.5, Math.max(0, (g - w) / Math.max(w, 8) - 0.35));      // gusty = worse
+    if (sport !== 'surf' && wv > 2.5) q *= Math.max(0.4, 1 - (wv - 2.5) * 0.2);
+    if (rel === 'off' && w >= 8) q *= 0.5;
+    else if (rel === 'on' && (sport === 'kite' || sport === 'windsurf')) q = Math.min(1, q * 1.05);
+    if (w >= 34 || g >= 42) q = Math.min(q, 0.1);
+    return Math.round(Math.max(0, Math.min(1, q)) * 100);
+  }
+  function updateScore(spot, h, off) {
+    const el = document.getElementById('spotScore'); if (!el) return;
+    const sc = spotScore(currentSport, h, shoreRel(spot, h));
+    el.textContent = sc;
+    el.style.color = sc >= 70 ? '#00e676' : sc >= 40 ? '#ffb800' : '#ff6b6b';
+    const pill = document.getElementById('scorePill'); if (pill) pill.title = 'Spot Score for ' + currentSport;
+  }
+  function renderModelCmp() {
+    const el = document.getElementById('modelCmp'); if (!el) return;
+    const li = activeSpotData && activeSpotData.liveInfo;
+    if (!li || !li.model) { el.innerHTML = ''; return; }
+    const m = li.model, h = activeSpotData.hours[1], diff = h.wind - m.wind;
+        el.innerHTML = `Model <strong>${formatWind(m.wind)}</strong> (g${formatWind(m.gust)}) vs measured <strong>${formatWind(h.wind)}</strong> (g${formatWind(h.gust)}) ${unitLabel()} <span class="cmp-diff" style="color:${Math.abs(diff) >= 4 ? '#ffb800' : '#00e676'}">${diff === 0 ? '≈ same' : (diff > 0 ? 'stronger' : 'weaker') + ' than forecast'}</span>`;
+  }
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  async function shareCard() {
+    const spot = activeSpotData; if (!spot || !spot.hours) { showToast('No data to share yet'); return; }
+    const h = spot.hours[selectedHourIdx != null && spot.hours[selectedHourIdx] ? selectedHourIdx : 1];
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b2a4a'); bg.addColorStop(1, '#030b16');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const rr = (px, py, w, hh, r) => { x.beginPath(); x.roundRect(px, py, w, hh, r); };
+    const T = (t, px, py, size, col, wt, al) => { x.font = `${wt || 600} ${size}px Inter, Arial, sans-serif`; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
+    T('SWELL & GUST', 70, 110, 38, '#00e5ff', 700);
+    T(spot.name, 70, 200, 64, '#ffffff', 700);
+    const when = new Date(h.ts || Date.now());
+    T(when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' • ' + h.time, 70, 255, 34, '#9fb3c8', 500);
+    if (spot.liveInfo) T('● LIVE measurement • ' + spot.liveInfo.name, 70, 305, 32, '#00e676', 600);
+    rr(60, 340, 960, 360, 40); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill(); x.strokeStyle = 'rgba(120,210,255,0.35)'; x.lineWidth = 3; x.stroke();
+    T('WIND', 110, 410, 30, '#9fb3c8', 600);
+    T(formatWind(h.wind), 110, 580, 190, windCol(h.wind), 700);
+    T(unitLabel() + ' • ' + h.dirTxt, 110, 650, 40, '#ffffff', 600);
+    T('GUSTS', 560, 410, 30, '#9fb3c8', 600);
+    T(formatWind(h.gust), 560, 540, 110, '#ffb800', 700);
+    T('WAVES', 560, 600, 30, '#9fb3c8', 600);
+    T(h.noSea ? '–' : h.wave + ' m', 560, 670, 70, '#6db4ff', 700);
+    // compass
+    const cx = 900, cy = 520, R = 80;
+    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+    x.save(); x.translate(cx, cy); x.rotate((h.dir + 180) * Math.PI / 180); x.fillStyle = '#00e5ff'; x.beginPath(); x.moveTo(0, -60); x.lineTo(24, 40); x.lineTo(0, 22); x.lineTo(-24, 40); x.closePath(); x.fill(); x.restore();
+    const sc = spotScore(currentSport, h, shoreRel(spot, h));
+    rr(60, 740, 465, 190, 32); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill();
+    T('SPOT SCORE • ' + currentSport.toUpperCase(), 90, 795, 26, '#9fb3c8', 600);
+    T(sc + '/100', 90, 895, 92, sc >= 70 ? '#00e676' : sc >= 40 ? '#ffb800' : '#ff6b6b', 700);
+    rr(555, 740, 465, 190, 32); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill();
+    T('AIR • WATER', 585, 795, 26, '#9fb3c8', 600);
+    T((spot.airTemp == null ? '–' : spot.airTemp + '°') + '  /  ' + (spot.waterTemp == null ? '–' : spot.waterTemp + '°C'), 585, 880, 64, '#ffffff', 700);
+    // wind strip of next hours
+    T('NEXT HOURS', 70, 1010, 28, '#9fb3c8', 600);
+    spot.hours.slice(1, 6).forEach((q, i) => {
+      const px = 60 + i * 195; rr(px, 1035, 180, 220, 28); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill();
+      T(q.time, px + 90, 1085, 30, '#9fb3c8', 600, 'center');
+      T(formatWind(q.wind), px + 90, 1165, 64, windCol(q.wind), 700, 'center');
+      T('G' + formatWind(q.gust), px + 90, 1205, 30, '#ffb800', 600, 'center');
+      T(q.noSea ? '' : q.wave + 'm', px + 90, 1240, 28, '#6db4ff', 600, 'center');
+    });
+    T('Forecast: Open-Meteo • Live: NIMH / vtmis.bg', W / 2, 1310, 24, '#6f87a0', 500, 'center');
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], 'conditions.png', { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Conditions • ' + spot.name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'conditions.png'; document.body.appendChild(a); a.click(); a.remove();
+    showToast('Image saved');
+  }
   function renderAll() {
     renderHero();
     renderHourly();
     renderSwellChart();
     renderLiveHist();
+    renderModelCmp();
     renderDays();
     renderSpotsTab();
   }
@@ -3252,6 +3404,27 @@
     }
   }
 
+  function placeDockPill() {
+    const p = document.getElementById('dockPill'), a = document.querySelector('.nav-btn.active');
+    if (!p || !a) return;
+    p.style.width = a.offsetWidth + 'px'; p.style.height = a.offsetHeight + 'px';
+    p.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  }
+  window.addEventListener('resize', placeDockPill);
+  window.addEventListener('load', () => setTimeout(placeDockPill, 50));
+  /* tilt the compass a little under the finger / pointer (3D feel, transform only) */
+  (function () {
+    let raf = 0;
+    document.addEventListener('pointermove', e => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const d = document.querySelector('.compass-dial'); if (!d || !d.offsetParent) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = d.getBoundingClientRect(), nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 220)), ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 220));
+        d.style.setProperty('--ty', (nx * 16).toFixed(1) + 'deg'); d.style.setProperty('--tx', (-ny * 16).toFixed(1) + 'deg');
+      });
+    }, { passive: true });
+  })();
   function switchTab(tabName) {
     if (tabName !== activeTabName) { buzz(8); const sb = document.getElementById('screenBody'); if (sb) { sb.classList.remove('tab-anim'); void sb.offsetWidth; sb.classList.add('tab-anim'); } }
     activeTabName = tabName;
@@ -3266,6 +3439,7 @@
       b.classList.toggle('active', b.dataset.tab === tabName);
     });
     body.scrollTop = 0;
+    placeDockPill();
 
     if (tabName === 'map') {
       if (mapPanelsCollapsed) toggleMapPanels(false);
