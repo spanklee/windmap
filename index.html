@@ -1535,6 +1535,21 @@
   body:not(.sun) .compass-dial { transform: perspective(240px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .25s ease-out; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.16), rgba(0,229,255,.05) 45%, rgba(0,0,0,.38) 100%); box-shadow: inset 0 3px 8px rgba(255,255,255,.12), inset 0 -6px 12px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.45); }
   body:not(.sun) .compass-arrow { filter: drop-shadow(0 4px 5px rgba(0,0,0,.55)); }
   @media (prefers-reduced-motion: reduce) { .dock-pill { transition: none !important; } .compass-dial { transition: none !important; transform: none !important; } }
+
+  :focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  .compass-ticks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tool-btn { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(0,229,255,.45); background: rgba(0,229,255,.1); color: #d8f6ff; font: 600 13px var(--font-body); cursor: pointer; }
+  .tl-mode { min-height: 0 !important; height: 24px; padding: 0 9px; border-radius: 10px; border: 1px solid rgba(0,229,255,.5); background: rgba(0,229,255,.1); color: #00e5ff; font: 700 11px var(--font-body); margin-left: 6px; }
+  .sc-line { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13px; color: #d5e6f5; }
+  .sc-line small { color: #8fa8c0; font-size: 11px; }
+  .sc-line strong.good { color: #00e676; } .sc-line strong.mid { color: #ffb800; } .sc-line strong.bad { color: #ff6b6b; }
+  .log-in { width: 100%; margin: 4px 0 8px; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; font: 500 14px var(--font-body); user-select: text; -webkit-user-select: text; }
+  .spark { display: block; margin-top: 4px; } .spark-lbl { font-size: 10px; color: #8fa8c0; }
+  body.night { filter: sepia(1) saturate(5) hue-rotate(-38deg) brightness(.72) contrast(1.05); background: #120000; }
+  body.sun .tool-btn, body.sun .tl-mode { color: #00404f; background: #cfe0ea; border-color: #00657d; }
+  body.sun .sc-line { color: #14324a; border-color: rgba(8,70,110,.2); } body.sun .sc-line small, body.sun .spark-lbl { color: #3b546b; }
+  body.sun .sc-line strong.good { color: #006b3c; } body.sun .sc-line strong.mid { color: #8a4d00; } body.sun .sc-line strong.bad { color: #b3261e; }
+  body.sun .log-in { color: #0b2236; background: #f3f8fb; border-color: #7c9bb3; }
 </style>
 </head>
 <body>
@@ -1612,6 +1627,7 @@
                   <div class="unit-sub" id="heroWindUnit">knots • ENE</div>
                 </div>
                 <div class="compass-dial">
+                  <svg class="compass-ticks" viewBox="0 0 100 100" aria-hidden="true"><line x1="50.0" y1="6.0" x2="50.0" y2="13.0" stroke="rgba(160,200,230,0.7)" stroke-width="1.6"/><line x1="72.0" y1="11.9" x2="70.0" y2="15.4" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="88.1" y1="28.0" x2="84.6" y2="30.0" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="94.0" y1="50.0" x2="87.0" y2="50.0" stroke="rgba(160,200,230,0.7)" stroke-width="1.6"/><line x1="88.1" y1="72.0" x2="84.6" y2="70.0" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="72.0" y1="88.1" x2="70.0" y2="84.6" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="50.0" y1="94.0" x2="50.0" y2="87.0" stroke="rgba(160,200,230,0.7)" stroke-width="1.6"/><line x1="28.0" y1="88.1" x2="30.0" y2="84.6" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="11.9" y1="72.0" x2="15.4" y2="70.0" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="6.0" y1="50.0" x2="13.0" y2="50.0" stroke="rgba(160,200,230,0.7)" stroke-width="1.6"/><line x1="11.9" y1="28.0" x2="15.4" y2="30.0" stroke="rgba(160,200,230,0.4)" stroke-width="1"/><line x1="28.0" y1="11.9" x2="30.0" y2="15.4" stroke="rgba(160,200,230,0.4)" stroke-width="1"/></svg>
                   <svg class="shore-arc" id="shoreArc" viewBox="0 0 100 100"></svg>
                   <span class="compass-n">N</span>
                   <svg class="compass-arrow" id="compassArrow" viewBox="0 0 24 24" fill="none">
@@ -1623,7 +1639,7 @@
               <div class="gust-pill">
                 Gusts: <strong id="heroGust">25 kts</strong><span id="heroGusty"></span>
               </div>
-              <div class="gust-pill score-pill" id="scorePill">★ <strong id="spotScore">–</strong></div>
+              <div class="gust-pill score-pill" id="scorePill" role="button" tabindex="0" onclick="showScoreSheet()" style="cursor:pointer">★ <strong id="spotScore">–</strong></div>
               </div>
             </div>
 
@@ -1865,7 +1881,7 @@
                   <span id="playIcon">▶</span>
                   <span id="playLabel">Play</span>
                 </button>
-                <span class="timeline-readout" id="timelineDayLabel">Today • 06 Dec</span>
+                <span class="timeline-readout" id="timelineDayLabel">Today • 06 Dec</span> <button class="tl-mode" id="tlMode" onclick="setTimelineMode(tlMode==='days'?'hours':'days')" aria-label="Switch timeline between days and hours">Days</button>
               </div>
               <input type="range" class="map-scrubber" id="mapTimelineSlider" min="0" max="7" value="3" step="1" oninput="onTimelineScrub(this.value)">
               <div class="timeline-ticks">
@@ -1927,6 +1943,22 @@
           <div class="sec-hint">Tap to select</div>
         </div>
         <div id="spotsContainer"></div>
+        <div class="glass-card" style="padding:14px;margin-top:12px;">
+          <div class="sec-title" style="margin-bottom:6px;">📝 Session log</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="tool-btn" onclick="openLogForm()">＋ Log session</button>
+            <button class="tool-btn" onclick="exportLog()">⬇ Export</button>
+          </div>
+          <div id="logList"></div>
+        </div>
+        <div class="glass-card" style="padding:14px;margin-top:12px;">
+          <div class="sec-title" style="margin-bottom:6px;">🧭 Waypoints (GPX)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="tool-btn" onclick="exportGpx()">⬇ Export spots</button>
+            <button class="tool-btn" onclick="document.getElementById('gpxFile').click()">⬆ Import</button>
+            <input type="file" id="gpxFile" accept=".gpx,.xml" style="display:none" onchange="importGpx(this)">
+          </div>
+        </div>
       </section>
 
       <!-- ALERTS TAB -->
@@ -1975,6 +2007,20 @@
               <div style="font-size:11px;color:var(--text-muted);">Wind &lt; 14 kts and waves &lt; 1.1 m</div>
             </div>
             <div class="toggle-switch on" id="toggle-fishing" onclick="toggleAlert(this, 'fishing')"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap;">
+            <button class="tool-btn" onclick="checkAlerts(true)">🔍 Check now</button>
+            <button class="tool-btn" onclick="enableNotifications()">🔔 Notifications</button>
+          </div>
+          <div id="alertResults"></div>
+          <div class="sp-sub" style="margin-top:6px;">Alerts are checked when the app is open. Background push needs a server (planned).</div>
+          <div class="alert-row" style="margin-top:10px;">
+            <div>
+              <div style="font-size:13px;font-weight:600;">🔴 Night / red mode</div>
+              <div style="font-size:11px;color:var(--text-muted);">Low-light screen that protects night vision</div>
+            </div>
+            <div class="toggle-switch" id="toggle-night" onclick="toggleNight(this)"></div>
           </div>
         </div>
       </section>
@@ -2179,7 +2225,8 @@
       all[key] = { ts: Date.now(), raw };
       const keys = Object.keys(all).sort((a, b) => all[b].ts - all[a].ts);
       keys.slice(24).forEach(k => delete all[k]);
-      localStorage.setItem(CACHE_KEY, JSON.stringify(all));
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(all)); }
+      catch (q) { keys.slice(0, 8).forEach(k => delete all[k]); localStorage.setItem(CACHE_KEY, JSON.stringify(all)); }    /* quota: keep only the newest entries */
     } catch (_) {}
   }
   const rawKey = s => `${currentModel}|${s.lat.toFixed(2)}|${s.lng.toFixed(2)}`;
@@ -2196,7 +2243,14 @@
   }
 
   /* Load forecast + marine data for several spots with two requests. */
-  async function loadRaw(spots) {
+  const inflightRaw = {};
+  function loadRaw(spots) {
+    const key = currentModel + '#' + spots.map(rawKey).sort().join('|');
+    if (inflightRaw[key]) return inflightRaw[key];
+    const p = loadRawInner(spots).finally(() => { delete inflightRaw[key]; });
+    return (inflightRaw[key] = p);
+  }
+  async function loadRawInner(spots) {
     const need = [];
     spots.forEach(s => {
       const c = cacheGet(rawKey(s), false);
@@ -2273,7 +2327,7 @@
     if (lv && spot.hours[1]) {
       const _model = { wind: spot.hours[1].wind, gust: spot.hours[1].gust, dir: spot.hours[1].dir };
       Object.assign(spot.hours[1], { wind: Math.round(lv.wind), gust: Math.round(lv.gust || lv.wind), dir: lv.dir, dirTxt: dirTxtOf(lv.dir) });
-      spot.liveInfo = { model: _model, hist: lv.hist || null, name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
+      spot.liveInfo = { km: lv.km || 0, model: _model, hist: lv.hist || null, name: lv.station || spot.name, ageMin: Math.max(0, Math.round((Date.now() - lv.updated.getTime()) / 60000)) };
     }
 
     const a = at(r.air, nowTs, r), s = r.hasSea ? at(r.sea, nowTs, r) : null, pr = at(r.press, nowTs, r), vi = at(r.vis, nowTs, r);
@@ -2319,8 +2373,10 @@
   const waveTxt = h => h.noSea ? '–' : h.wave.toFixed(1);
 
   async function ensureRaw(spot) {
+    const modelAtStart = currentModel;
     try {
       await loadRaw([spot]);
+      if (modelAtStart !== currentModel) return;        /* model changed while loading: a newer load owns the screen */
       buildViews(spot);
       if (pendingMapSpot === spot) refreshMapPinStats();
       if (activeSpotData === spot) renderAll();
@@ -2603,8 +2659,8 @@
     const h = spot.hours[selectedHourIdx];
 
     document.getElementById('spotName').textContent = spot.name;
-    document.getElementById('spotSub').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? 'Measured at ' + spot.liveInfo.name : spot.coords;
-    document.getElementById('selectedTimeLabel').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? `● LIVE ${spot.liveInfo.ageMin}m` : `${dayWord(h.ts)} • ${h.time}`;
+    document.getElementById('spotSub').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? 'Measured at ' + spot.liveInfo.name + (spot.liveInfo.km > 0.3 ? ' • ' + spot.liveInfo.km.toFixed(1) + ' km away' : '') : spot.coords;
+    document.getElementById('selectedTimeLabel').textContent = (selectedHourIdx === 1 && spot.liveInfo) ? `● LIVE ${spot.liveInfo.ageMin}m${liveDelta(spot)}` : `${dayWord(h.ts)} • ${h.time}`;
 
     document.getElementById('heroWind').textContent = formatWind(h.wind);
     document.getElementById('heroWindUnit').textContent = `${unitLabel()} • ${h.dirTxt}`;
@@ -2781,9 +2837,10 @@
       card.className = `spot-card ${isCurrent ? 'active-spot' : ''}`;
       card.innerHTML = `
         <div class="spot-card-left" style="min-width:0;flex:1;padding-right:8px;">
-          <h3>${s.name} ${isCurrent ? '<span style="font-size:11px;background:rgba(0,245,184,0.2);color:#00f5b8;padding:2px 7px;border-radius:10px;">ACTIVE</span>' : ''}</h3>
-          <p>${s.coords}</p>
-          ${s.notes ? `<div class="spot-note-tag">📝 ${s.notes}</div>` : ''}
+          <h3>${escHtml(s.name)} ${isCurrent ? '<span style="font-size:11px;background:rgba(0,245,184,0.2);color:#00f5b8;padding:2px 7px;border-radius:10px;">ACTIVE</span>' : ''}</h3>
+          <p>${escHtml(s.coords)}</p>
+          ${sparkSvg(s)}
+          ${s.notes ? `<div class="spot-note-tag">📝 ${escHtml(s.notes)}</div>` : ''}
         </div>
         <div class="spot-card-right">
           <div class="sc-wind">${s.raw ? formatWind(cur.wind) + ' ' + currentUnit : '…'}</div>
@@ -2915,7 +2972,8 @@
     const rel = shoreRel(spot, h), col = rel === 'off' ? '#ff4d6d' : rel === 'on' ? '#ffb800' : '#00e676';
     const pt = a => { const r = a * Math.PI / 180; return [50 + 46 * Math.sin(r), 50 - 46 * Math.cos(r)]; };
     const [x1, y1] = pt(sd - 60), [x2, y2] = pt(sd + 60);
-    el.innerHTML = `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A46 46 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+    const [lx1, ly1] = pt(sd + 120), [lx2, ly2] = pt(sd + 240);
+    el.innerHTML = `<path d="M${lx1.toFixed(1)} ${ly1.toFixed(1)} A46 46 0 0 1 ${lx2.toFixed(1)} ${ly2.toFixed(1)}" fill="none" stroke="rgba(170,150,120,.55)" stroke-width="3" stroke-linecap="round"/><path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A46 46 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
     el.setAttribute('aria-label', 'Sea side: ' + (rel === 'off' ? 'offshore wind' : rel === 'on' ? 'onshore wind' : 'side-shore wind'));
   }
   /* Spot Score 0-100 for the chosen sport: wind, gusts, waves, shore direction */
@@ -2949,7 +3007,9 @@
         el.innerHTML = `Model <strong>${formatWind(m.wind)}</strong> (g${formatWind(m.gust)}) vs measured <strong>${formatWind(h.wind)}</strong> (g${formatWind(h.gust)}) ${unitLabel()} <span class="cmp-diff" style="color:${Math.abs(diff) >= 4 ? '#ffb800' : '#00e676'}">${diff === 0 ? '≈ same' : (diff > 0 ? 'stronger' : 'weaker') + ' than forecast'}</span>`;
   }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { setBanner('New version ready – tap here to reload'); const b = document.getElementById('netBanner'); b.style.cursor = 'pointer'; b.onclick = () => location.reload(); } }); });
+    }).catch(() => {}));
   }
   async function shareCard() {
     const spot = activeSpotData; if (!spot || !spot.hours) { showToast('No data to share yet'); return; }
@@ -3002,6 +3062,208 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'conditions.png'; document.body.appendChild(a); a.click(); a.remove();
     showToast('Image saved');
   }
+  function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function liveDelta(spot) {
+    const li = spot.liveInfo; if (!li || !li.model) return '';
+    const d = spot.hours[1].wind - li.model.wind;
+    return d === 0 ? '' : ` • ${d > 0 ? '+' : '−'}${formatWind(Math.abs(d))}`;
+  }
+  /* ---- generic bottom sheet (reuses the station popup overlay) ---- */
+  function showSheet(html) {
+    let ov = document.getElementById('stationPop');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'stationPop'; ov.className = 'station-pop';
+      ov.onclick = e => { if (e.target === ov) ov.classList.remove('show'); };
+      document.getElementById('screenBody').parentElement.appendChild(ov);
+    }
+    ov.innerHTML = `<div class="sp-card"><button class="sp-x" aria-label="Close" onclick="document.getElementById('stationPop').classList.remove('show')">✕</button>${html}</div>`;
+    ov.classList.add('show');
+    return ov;
+  }
+  /* ---- Spot Score breakdown ---- */
+  function scoreExplain(sport, h, rel) {
+    const tri = (v, lo, a, b, hi) => v <= lo || v >= hi ? 0 : v < a ? (v - lo) / (a - lo) : v <= b ? 1 : (hi - v) / (hi - b);
+    const w = h.wind, g = h.gust || w, wv = h.wave || 0, L = [];
+    let q;
+    if (sport === 'kite') q = tri(w, 8, 15, 26, 40); else if (sport === 'windsurf') q = tri(w, 8, 14, 28, 42);
+    else if (sport === 'surf') q = 0.6 * tri(wv, 0.2, 0.9, 2.5, 5) + 0.4 * tri(w, -1, 0, 10, 24); else q = tri(w, 3, 8, 20, 35);
+    L.push([sport === 'surf' ? `Waves ${wv} m + wind ${formatWind(w)} ${unitLabel()}` : `Wind ${formatWind(w)} ${unitLabel()} for ${sport}`, Math.round(q * 100) + ' / 100', q >= .75 ? 'good' : q >= .4 ? 'mid' : 'bad']);
+    if (sport !== 'surf') { const f = 1 - Math.min(0.5, Math.max(0, (g - w) / Math.max(w, 8) - 0.35)); if (f < 1) { L.push([`Gusty (G${formatWind(g)})`, '−' + Math.round((1 - f) * 100) + '%', 'bad']); q *= f; } }
+    if (sport !== 'surf' && wv > 2.5) { const f = Math.max(0.4, 1 - (wv - 2.5) * 0.2); L.push([`Big waves ${wv} m`, '−' + Math.round((1 - f) * 100) + '%', 'bad']); q *= f; }
+    if (rel === 'off' && w >= 8) { L.push(['Offshore wind (blows to the sea)', '−50%', 'bad']); q *= 0.5; }
+    else if (rel === 'on') L.push(['Onshore wind', (sport === 'kite' || sport === 'windsurf') ? '+5%' : '0%', 'good']);
+    else if (rel === 'side') L.push(['Side-shore wind', '0%', 'good']);
+    if (w >= 34 || g >= 42) { L.push(['Dangerous wind – capped', '≤ 10', 'bad']); q = Math.min(q, 0.1); }
+    return { score: Math.round(Math.max(0, Math.min(1, q)) * 100), lines: L };
+  }
+  const fetchCache = {};
+  async function loadFetch(spot, dir) {
+    const k = shoreKey(spot) + '|' + Math.round(dir / 15);
+    if (fetchCache[k] !== undefined) return fetchCache[k];
+    const la = [], lo = [], N = 15, step = 10;
+    for (let i = 1; i <= N; i++) {
+      const b = dir * Math.PI / 180, dkm = i * step;
+      la.push((spot.lat + (dkm / 111.2) * Math.cos(b)).toFixed(4));
+      lo.push((spot.lng + (dkm / (111.2 * Math.cos(spot.lat * Math.PI / 180))) * Math.sin(b)).toFixed(4));
+    }
+    const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la.join(',')}&longitude=${lo.join(',')}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const el = (await r.json()).elevation, i = el.findIndex(v => v > 0.5);
+    return (fetchCache[k] = i < 0 ? -1 : i * step);       // -1 = more than 150 km
+  }
+  function showScoreSheet() {
+    const spot = activeSpotData, h = spot.hours[selectedHourIdx] || spot.hours[1];
+    const ex = scoreExplain(currentSport, h, shoreRel(spot, h));
+    const col = ex.score >= 70 ? '#00e676' : ex.score >= 40 ? '#ffb800' : '#ff6b6b';
+    showSheet(`<div class="sp-title">★ Spot Score <span style="color:${col}">${ex.score}</span>/100</div>
+      <div class="sp-sub">${currentSport} • ${escHtml(spot.name)} • ${h.time}</div>
+      ${ex.lines.map(l => `<div class="sc-line"><span>${l[0]}</span><strong class="${l[2]}">${l[1]}</strong></div>`).join('')}
+      <div class="sc-line"><span>Open water upwind (fetch)</span><strong id="fetchVal">…</strong></div>
+      <div class="sp-sub">Longer fetch = bigger, choppier waves for the same wind.</div>`);
+    if (spot.lat == null) { document.getElementById('fetchVal').textContent = '–'; return; }
+    loadFetch(spot, h.dir).then(km => { const e = document.getElementById('fetchVal'); if (e) e.textContent = km < 0 ? '> 150 km' : km === 0 ? '< 10 km (land close)' : '~' + km + ' km'; })
+      .catch(e => { const x = document.getElementById('fetchVal'); if (x) x.textContent = friendlyErr(e); });
+  }
+  /* ---- timeline: days / hours ---- */
+  let tlMode = 'days', daySteps = null, dayTicks = null;
+  function setTimelineMode(mode) {
+    if (!daySteps) { daySteps = TIMELINE_STEPS.map(x => Object.assign({}, x)); dayTicks = document.querySelector('.timeline-ticks').innerHTML; }
+    stopTimelinePlay();
+    tlMode = mode;
+    const slider = document.getElementById('mapTimelineSlider'), ticks = document.querySelector('.timeline-ticks');
+    if (mode === 'hours') {
+      const arr = [], base = nowHourTs();
+      for (let hh = -9; hh <= 72; hh += 3) {
+        const d = new Date(base + hh * HOUR_MS);
+        arr.push({ label: hh === 0 ? 'Now' : `${hh > 0 ? '+' : '−'}${Math.abs(hh)}h • ${pad2(d.getHours())}:00`, off: hh / 24, windMult: 1, waveMult: 1, tempDelta: 0, waterDelta: 0 });
+      }
+      TIMELINE_STEPS.splice(0, TIMELINE_STEPS.length, ...arr);
+      const pos = h => ((h + 9) / 3) / (arr.length - 1) * 100;
+      ticks.style.position = 'relative'; ticks.style.height = '16px';
+      ticks.innerHTML = [[-9, '-9h'], [0, 'Now'], [24, '+24h'], [48, '+48h'], [72, '+72h']].map(t => `<span style="position:absolute;left:${pos(t[0])}%;transform:translateX(-50%)">${t[1]}</span>`).join('');
+    } else {
+      TIMELINE_STEPS.splice(0, TIMELINE_STEPS.length, ...daySteps);
+      ticks.style.position = ''; ticks.style.height = ''; ticks.innerHTML = dayTicks;
+    }
+    slider.max = TIMELINE_STEPS.length - 1; slider.value = 3; timelineStepIdx = 3;
+    document.getElementById('tlMode').textContent = mode === 'hours' ? 'Hours' : 'Days';
+    onTimelineScrub(3);
+  }
+  /* ---- Alerts: real check against the forecast ---- */
+  const ALERT_RULES = {
+    yachting: h => h.wind >= 10 && h.wind <= 22 && h.wave <= 1.8,
+    kite: h => h.wind >= (alertSettings.threshold || 16) && h.dir >= 35 && h.dir <= 115,
+    swell: h => !h.noSea && h.wave > 1.2 && h.period > 6,
+    fishing: h => h.wind < 14 && h.wave < 1.1
+  };
+  const ALERT_NAMES = { yachting: '🧭 Yachting window', kite: '🪁 Kite alert', swell: '🏄 Clean swell', fishing: '🎣 Calm fishing' };
+  function checkAlerts(notify) {
+    const spot = activeSpotData, out = document.getElementById('alertResults');
+    if (!spot || !spot.raw) { if (out) out.innerHTML = '<div class="sp-sub">Waiting for forecast data…</div>'; return; }
+    const base = nowHourTs(), rows = [], soon = [];
+    Object.keys(ALERT_RULES).forEach(key => {
+      const sw = document.getElementById('toggle-' + key); if (!sw || !sw.classList.contains('on')) return;
+      let start = null, end = null;
+      for (let i = 0; i <= 48; i++) {
+        const ts = base + i * HOUR_MS, ok = ALERT_RULES[key](hourAt(spot, ts));
+        if (ok && start == null) start = ts;
+        if (start != null && (!ok || i === 48)) { end = ok ? ts : ts - HOUR_MS; break; }
+      }
+      if (start == null) rows.push(`<div class="sc-line"><span>${ALERT_NAMES[key]}</span><strong class="mid">no match in 48 h</strong></div>`);
+      else {
+        const hrs = Math.round((end - start) / HOUR_MS) + 1;
+        rows.push(`<div class="sc-line"><span>${ALERT_NAMES[key]}</span><strong class="good">${dayWord(start)} ${pad2(new Date(start).getHours())}:00 → ${pad2(new Date(end).getHours())}:00 (${hrs} h)</strong></div>`);
+        if (start - base <= 6 * HOUR_MS) soon.push(`${ALERT_NAMES[key]} ${start <= base ? 'now' : 'from ' + pad2(new Date(start).getHours()) + ':00'}`);
+      }
+    });
+    if (out) out.innerHTML = `<div class="sp-sub">${escHtml(spot.name)} • next 48 h • checked ${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())}</div>` + (rows.join('') || '<div class="sp-sub">No alerts enabled.</div>');
+    if (notify && soon.length) {
+      showToast('🔔 ' + soon[0]);
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Swell & Gust', { body: soon.join(' • '), icon: 'icon-192.png' }); } catch (e) {}
+    }
+  }
+  function enableNotifications() {
+    if (!('Notification' in window)) { showToast('Notifications not supported here'); return; }
+    Notification.requestPermission().then(p => showToast(p === 'granted' ? 'Notifications on (while the app is open)' : 'Notifications blocked'));
+  }
+  /* ---- Night / red mode ---- */
+  function toggleNight(el) {
+    const on = !document.body.classList.contains('night');
+    document.body.classList.toggle('night', on);
+    if (el) { el.classList.toggle('on', on); el.setAttribute('aria-checked', on); }
+    try { localStorage.setItem('wm_night', on ? '1' : '0'); } catch (e) {}
+  }
+  try { if (localStorage.getItem('wm_night') === '1') { document.body.classList.add('night'); window.addEventListener('load', () => { const t = document.getElementById('toggle-night'); if (t) { t.classList.add('on'); t.setAttribute('aria-checked', 'true'); } }); } } catch (e) {}
+  function sparkSvg(s) {
+    if (!s.hours || s.hours.length < 3) return '';
+    const v = s.hours.map(h => h.wind), g = s.hours.map(h => h.gust), mx = Math.max(10, ...g), W = 150, H = 28;
+    const P = a => a.map((x, i) => (i ? 'L' : 'M') + (i / (a.length - 1) * W).toFixed(1) + ' ' + (H - 2 - x / mx * (H - 4)).toFixed(1)).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="Wind next 24 h"><path d="${P(g)}" fill="none" stroke="#ffb800" stroke-width="1.2" opacity=".8"/><path d="${P(v)}" fill="none" stroke="#00e5ff" stroke-width="1.8"/></svg><div class="spark-lbl">next 24 h • max G${formatWind(Math.max(...g))}</div>`;
+  }
+  /* ---- session log ---- */
+  const LOG_KEY = 'wm_log_v1';
+  const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch (e) { return []; } };
+  function openLogForm() {
+    showSheet(`<div class="sp-title">📝 Log session</div><div class="sp-sub">${escHtml(activeSpotData.name)} • saved with current conditions</div>
+      <input id="logGear" class="log-in" maxlength="60" placeholder="Kite / sail / board (e.g. 9 m, 135 cm)">
+      <select id="logRate" class="log-in"><option value="5">★★★★★ Perfect</option><option value="4">★★★★ Good</option><option value="3" selected>★★★ OK</option><option value="2">★★ Poor</option><option value="1">★ Bad</option></select>
+      <textarea id="logNote" class="log-in" maxlength="300" rows="3" placeholder="Note (was it as forecast?)"></textarea>
+      <button class="tool-btn" style="width:100%" onclick="saveLog()">Save</button>`);
+  }
+  function saveLog() {
+    const h = activeSpotData.hours[1], li = activeSpotData.liveInfo, list = readLog();
+    list.unshift({ t: Date.now(), spot: activeSpotData.name, wind: h.wind, gust: h.gust, dir: h.dirTxt, wave: h.wave, live: !!li,
+      gear: document.getElementById('logGear').value.trim(), rate: +document.getElementById('logRate').value, note: document.getElementById('logNote').value.trim() });
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 300))); } catch (e) { showToast('Storage full'); return; }
+    document.getElementById('stationPop').classList.remove('show');
+    renderLog(); showToast('Session saved');
+  }
+  function renderLog() {
+    const el = document.getElementById('logList'); if (!el) return;
+    const list = readLog();
+    el.innerHTML = list.length ? list.slice(0, 5).map(e => `<div class="sc-line"><span>${new Date(e.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • ${escHtml(e.spot)}<br><small>${formatWind(e.wind)}/G${formatWind(e.gust)} ${unitLabel()} ${e.dir}${e.live ? ' (measured)' : ''} • ${e.wave} m ${e.gear ? '• ' + escHtml(e.gear) : ''}</small></span><strong class="${e.rate >= 4 ? 'good' : e.rate === 3 ? 'mid' : 'bad'}">${'★'.repeat(e.rate)}</strong></div>`).join('') + (list.length > 5 ? `<div class="sp-sub">+ ${list.length - 5} older (in export)</div>` : '') : '<div class="sp-sub">No sessions yet.</div>';
+  }
+  function downloadBlob(text, name, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function exportLog() { downloadBlob(JSON.stringify(readLog(), null, 1), 'session-log.json', 'application/json'); }
+  /* ---- GPX ---- */
+  function exportGpx() {
+    const x = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const w = SPOTS.filter(p => p.lat != null).map(p => `  <wpt lat="${p.lat.toFixed(5)}" lon="${p.lng.toFixed(5)}"><name>${x(p.name)}</name><desc>${x(p.notes)}</desc></wpt>`).join('\n');
+    downloadBlob(`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Swell &amp; Gust" xmlns="http://www.topografix.com/GPX/1/1">\n${w}\n</gpx>\n`, 'spots.gpx', 'application/gpx+xml');
+  }
+  function importGpx(inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    f.text().then(txt => {
+      const doc = new DOMParser().parseFromString(txt, 'text/xml'); let n = 0;
+      doc.querySelectorAll('wpt').forEach((w, i) => {
+        const lat = parseFloat(w.getAttribute('lat')), lng = parseFloat(w.getAttribute('lon'));
+        if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+        const name = ((w.querySelector('name') || {}).textContent || `Waypoint ${i + 1}`).slice(0, 60), notes = ((w.querySelector('desc') || {}).textContent || '').slice(0, 120);
+        if (SPOTS.some(p => Math.abs(p.lat - lat) < 1e-4 && Math.abs(p.lng - lng) < 1e-4)) return;
+        const c = buildCustomSpotFromCoords(lat, lng, name, notes); c.isCustom = true; c.coords = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E • Imported`;
+        SPOTS.push(c); ensureRaw(c); n++;
+      });
+      inp.value = ''; persistAppState(); renderAll(); if (leafletMap) { renderSavedSpotsLayer(); renderTelemetryMarkers(); }
+      showToast(n ? `Imported ${n} waypoint${n > 1 ? 's' : ''}` : 'No new waypoints found');
+    }).catch(() => showToast('Could not read the file'));
+  }
+  /* ---- accessibility: keyboard + roles for div-buttons ---- */
+  function a11yPass() {
+    document.querySelectorAll('[onclick], .spot-card, .hour-slot, .day-row').forEach(el => {
+      const t = el.tagName; if (t === 'BUTTON' || t === 'A' || t === 'INPUT' || t === 'LABEL' || t === 'SELECT' || t === 'TEXTAREA') return;
+      const sw = el.classList.contains('toggle-switch');
+      if (!el.hasAttribute('role')) el.setAttribute('role', sw ? 'switch' : 'button');
+      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      if (sw) el.setAttribute('aria-checked', el.classList.contains('on'));
+    });
+  }
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[role="button"],[role="switch"]')) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.toggle-switch'); if (t) setTimeout(() => t.setAttribute('aria-checked', t.classList.contains('on')), 0); });
+  window.addEventListener('load', a11yPass);
   function renderAll() {
     renderHero();
     renderHourly();
@@ -3009,6 +3271,9 @@
     renderLiveHist();
     renderModelCmp();
     renderDays();
+    renderLog();
+    a11yPass();
+    if (!window._alertsOnce && activeSpotData.raw) { window._alertsOnce = true; setTimeout(() => checkAlerts(true), 800); }
     renderSpotsTab();
   }
 
@@ -3232,6 +3497,9 @@
     if (!activeTypes.length) return;
 
     buildMapLegend();
+    if (!leafletMap._tmZoomHook) { leafletMap._tmZoomHook = true; leafletMap.on('zoomend', () => renderTelemetryMarkers()); }
+    if (leafletMap.getZoom() < 9) { const only = activeTypes.filter(t => t === 'wind'); activeTypes.length = 0; only.forEach(t => activeTypes.push(t)); }   /* zoomed out: only the wind pill, no stacked wave/temp pills */
+    if (!activeTypes.length) return;
     SPOTS.forEach(s => {
       if (!s.raw) return;
       const adj = getAdjustedTelemetry(s, s.hours[selectedHourIdx]);
@@ -3440,6 +3708,7 @@
     });
     body.scrollTop = 0;
     placeDockPill();
+    if (tabName === 'alerts') checkAlerts(false);
 
     if (tabName === 'map') {
       if (mapPanelsCollapsed) toggleMapPanels(false);
@@ -3585,7 +3854,7 @@
       if (Object.keys(fieldDisk.w).length > 260 || Object.keys(fieldDisk.v).length > 260) { fieldDisk.w = {}; fieldDisk.v = {}; }
       fieldDisk.ts = fieldDisk.ts || Date.now(); fieldDisk.t0w = WC.t0; fieldDisk.t0v = VC.t0;
       localStorage.setItem(FIELD_KEY, JSON.stringify(fieldDisk));
-    } catch (_) {}
+    } catch (_) { try { fieldDisk.w = {}; fieldDisk.v = {}; localStorage.setItem(FIELD_KEY, JSON.stringify(fieldDisk)); } catch (__) {} }
   }
   const r1a = a => a ? a.map(v => v == null ? null : Math.round(v * 10) / 10) : a;
   const phaseOf = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0) % 1000 / 1000; };
@@ -3712,11 +3981,15 @@
     return h.ts + (TIMELINE_STEPS[timelineStepIdx] || TIMELINE_STEPS[3]).off * DAY_MS;
   }
   let ovW = 0, ovH = 0, ovDpr = 1;
+  let lastTouch = performance.now(), lastFrameT = 0;
+  ['pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(ev => document.addEventListener(ev, () => { lastTouch = performance.now(); }, { passive: true }));
   let mapLastFrame = 0, mapMoving = false;
   function animateMapWind(now) {
     now = now || performance.now();
     if (document.hidden || now - mapLastFrame < 30) { requestAnimationFrame(animateMapWind); return; }
     mapLastFrame = now;
+    if (now - lastFrameT < (now - lastTouch > 20000 ? 100 : 30)) { requestAnimationFrame(animateMapWind); return; }   /* ~30 fps, ~10 fps after 20 s without touch */
+    lastFrameT = now;
     if (mapOverlay.offsetParent !== null && leafletMap) {
       const dpr = window.devicePixelRatio || 1, w = mapOverlay.offsetWidth, h = mapOverlay.offsetHeight;
       if (w !== ovW || h !== ovH || dpr !== ovDpr) { ovW = w; ovH = h; ovDpr = dpr; mapOverlay.width = w * dpr; mapOverlay.height = h * dpr; }
@@ -3809,7 +4082,8 @@
         }
       }
     }
-    requestAnimationFrame(animateMapWind);
+    if (document.hidden || mapOverlay.offsetParent === null) setTimeout(() => requestAnimationFrame(animateMapWind), 300);   /* nothing visible: poll slowly, no drawing */
+    else requestAnimationFrame(animateMapWind);
   }
 
   /* ----- sunlight (light, high-contrast) mode and wind colour ----- */
